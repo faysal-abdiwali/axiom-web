@@ -1,0 +1,6 @@
+{
+  "name": "BabelLogic",
+  "description": "A Rule-Governed Library of Babel workspace for constructive sentence generation, metaphor bridging, target-arrow sarcasm analysis, Arabic root morphology, and deterministic math/Python AST evaluation.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
