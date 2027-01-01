@@ -22,6 +22,7 @@ import type {
 } from './engine/types';
 import { ComposerView } from './components/ComposerView';
 import { ExplorerView } from './components/ExplorerView';
+import { FactLedgerWorkbenchView } from './components/FactLedgerWorkbenchView';
 import { LogicTreeView } from './components/LogicTreeView';
 import { SearchView } from './components/SearchView';
 import { type ActiveTab, TopBar } from './components/TopBar';
@@ -184,6 +185,8 @@ export default function App() {
             onBrowseStem={handleBrowseStem}
           />
         )}
+
+        {activeTab === 'chat' && <FactLedgerWorkbenchView />}
 
         {activeTab === 'tools' && (
           <WorkspaceToolsView

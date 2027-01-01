@@ -1,6 +1,8 @@
+import { deriveCapabilitiesFromProperties } from './laws';
 import type {
   ConceptFacets,
   ConceptNode,
+  EntityProperties,
   FrameEvaluationResult,
   LogicDomain,
   ModalityStamp,
@@ -55,6 +57,12 @@ export const MODALITY_STAMPS: Array<{
     label: 'Metaphor',
     shortTag: 'METAPHOR',
     description: 'Intentional cross-stem structural bridge mapped along shared relations without confusing literal truth.',
+  },
+  {
+    id: 'sarcasm',
+    label: 'Sarcasm',
+    shortTag: 'SARCASM',
+    description: 'Deadpan polarity inversion detected via Target-Arrow analysis; exempt from literal contradiction checks.',
   },
   {
     id: 'contested',
@@ -370,9 +378,9 @@ export const LOGIC_TREE: Record<LogicDomain, LogicStemNode> = {
     children: ['society', 'language'],
     depth: 5,
     groundingPrinciple:
-      'Depends on Biology. Explains perception, memory, emotion, reasoning, and the human language faculty.',
+      'Depends on Biology. Explains perception, memory, emotion, reasoning, and language faculty while keeping contested theories of consciousness and agency side-by-side.',
     scopeSummary:
-      'Perception, memory, emotion, attention, reasoning, inquiry, and cognitive agents (scholar, archivist, linguist).',
+      'Perception, memory, emotion, attention, reasoning, language faculty [settled], plus consciousness & agency [contested frameworks preserved].',
     cannotBeAlteredBy: 'Institutions and customs coordinate minds, while cognition remains grounded in biology.',
     branches: [
       { id: 'mind-perception', label: 'perception', kind: 'concept', status: 'settled', note: 'Sensory decoding and observation.' },
@@ -380,6 +388,66 @@ export const LOGIC_TREE: Record<LogicDomain, LogicStemNode> = {
       { id: 'mind-emotion', label: 'emotion', kind: 'concept', status: 'settled', note: 'Affective valence and appraisal.' },
       { id: 'mind-reasoning', label: 'reasoning', kind: 'concept', status: 'settled', note: 'Inference, attention, interpretation.' },
       { id: 'mind-language-faculty', label: 'language-faculty', kind: 'concept', status: 'settled', note: 'Mental recursion and syntactic capacity.' },
+      {
+        id: 'mind-consciousness',
+        label: 'consciousness [contested frameworks]',
+        kind: 'branch',
+        status: 'contested',
+        note: 'Competing theories of subjective experience preserved side-by-side rather than collapsed into a single dogma.',
+        contestedBranches: [
+          {
+            id: 'mind-physicalism',
+            label: 'physicalism',
+            claim: 'Subjective experience is identical to or strictly realized by physical neural processes.',
+            status: 'contested',
+            objection: 'Explanatory gap: describing brain mechanisms does not yet entail what first-person qualia feel like.',
+            reply: 'Identity theorists treat the gap as conceptual/representational rather than ontological [status: open].',
+          },
+          {
+            id: 'mind-functionalism',
+            label: 'functionalism',
+            claim: 'Mental states are defined by causal input-output roles and can be multiply realized across substrates.',
+            status: 'contested',
+            objection: 'Absent-qualia thought experiments question whether matching functional role guarantees inner experience.',
+            reply: 'Functionalists point to higher-order or integrated-information constraints on architecture [status: open].',
+          },
+          {
+            id: 'mind-dual-aspect',
+            label: 'dual-aspect',
+            claim: 'Physical dynamics and subjective experience are two irreducible aspects of one underlying structure.',
+            status: 'contested',
+            objection: 'Risk of weak falsifiability without precise bridge laws mapping structure to felt experience.',
+            reply: 'Proponents treat formal structural invariants as the candidate bridge between both views [status: open].',
+          },
+        ],
+      },
+      {
+        id: 'mind-agency',
+        label: 'agency & free will [contested frameworks]',
+        kind: 'branch',
+        status: 'contested',
+        note: 'Competing accounts of moral responsibility and voluntary choice under causal physics.',
+        contestedBranches: [
+          {
+            id: 'mind-compatibilism',
+            label: 'compatibilism',
+            claim: 'An agent acts freely when choices flow from internal reasons and deliberation without external coercion.',
+            status: 'contested',
+          },
+          {
+            id: 'mind-libertarian-agency',
+            label: 'libertarian-agency',
+            claim: 'Genuine moral agency requires the ability to have chosen otherwise under identical prior conditions.',
+            status: 'contested',
+          },
+          {
+            id: 'mind-hard-incompatibilism',
+            label: 'hard-incompatibilism',
+            claim: 'Neither determinism nor raw randomness grants ultimate origination of one’s own motives.',
+            status: 'contested',
+          },
+        ],
+      },
     ],
   },
   society: {
@@ -391,9 +459,9 @@ export const LOGIC_TREE: Record<LogicDomain, LogicStemNode> = {
     children: ['artifact'],
     depth: 6,
     groundingPrinciple:
-      'Depends on Mind. Organizes collective norms, institutions, exchange, contracts, and statutory law.',
+      'Depends on Mind. Organizes collective norms, institutions, exchange, and law while keeping contested ethics and governance frameworks side-by-side.',
     scopeSummary:
-      'Person & group, norm, exchange, institution, contract, council, archive, library, and law.',
+      'Person & group, norm, exchange, institution, law [settled], plus ethics & governance [contested normative branches preserved].',
     cannotBeAlteredBy: 'Social norms govern collective life without rewriting physical or logical axioms.',
     branches: [
       { id: 'soc-group', label: 'person-and-group', kind: 'concept', status: 'settled', note: 'Citizens, councils, librarians, archivists.' },
@@ -401,6 +469,66 @@ export const LOGIC_TREE: Record<LogicDomain, LogicStemNode> = {
       { id: 'soc-exchange', label: 'exchange', kind: 'concept', status: 'settled', note: 'Currency, contracts, ledgers.' },
       { id: 'soc-institution', label: 'institution', kind: 'concept', status: 'settled', note: 'Libraries, archives, courts, councils.' },
       { id: 'soc-law', label: 'law', kind: 'concept', status: 'settled', note: 'Codified governance distinct from natural physics laws.' },
+      {
+        id: 'soc-ethics',
+        label: 'ethics [contested frameworks]',
+        kind: 'branch',
+        status: 'contested',
+        note: 'Core moral frameworks disagree on how duties, outcomes, and character weigh against one another.',
+        contestedBranches: [
+          {
+            id: 'soc-deontology',
+            label: 'deontology (rights & duties)',
+            claim: 'Right action follows universalizable duties and protects inviolable rights regardless of convenience.',
+            status: 'contested',
+            objection: 'Rigid rules can collide or produce severe harm in extreme edge-case trade-offs.',
+            reply: 'Threshold deontology permits bounded exceptions only past extreme harm limits [status: open].',
+          },
+          {
+            id: 'soc-consequentialism',
+            label: 'consequentialism (outcomes & welfare)',
+            claim: 'Actions and rules are evaluated by the net well-being and harm reduction they produce across affected minds.',
+            status: 'contested',
+            objection: 'Aggregating outcomes can justify sacrificing a minority for a marginal majority gain.',
+            reply: 'Rule consequentialism protects baseline rights as high-value long-run welfare rules [status: open].',
+          },
+          {
+            id: 'soc-virtue-ethics',
+            label: 'virtue-ethics (character & flourishing)',
+            claim: 'Ethics centers on cultivating stable virtues—honesty, justice, temperance, prudence—within a community.',
+            status: 'contested',
+            objection: 'Can leave concrete policy disputes under-specified when two virtuous actors disagree.',
+            reply: 'Proponents pair virtue cultivation with public deliberation and institutional norms [status: open].',
+          },
+        ],
+      },
+      {
+        id: 'soc-governance',
+        label: 'governance [contested models]',
+        kind: 'branch',
+        status: 'contested',
+        note: 'Competing institutional architectures balancing participation, minority rights, stability, and local autonomy.',
+        contestedBranches: [
+          {
+            id: 'soc-constitutional-republic',
+            label: 'constitutional-republic',
+            claim: 'Power is separated across branches and constrained by a charter safeguarding minority rights.',
+            status: 'contested',
+          },
+          {
+            id: 'soc-direct-democracy',
+            label: 'direct-democracy',
+            claim: 'Citizens vote directly on laws and budgets to minimize representative capture and align policy with public will.',
+            status: 'contested',
+          },
+          {
+            id: 'soc-federal-subsidiarity',
+            label: 'federal-subsidiarity',
+            claim: 'Decisions stay at the smallest capable local community, escalating only shared cross-boundary problems upward.',
+            status: 'contested',
+          },
+        ],
+      },
     ],
   },
   artifact: {
@@ -523,6 +651,13 @@ export const CONCEPT_ONTOLOGY: Record<string, ConceptNode> = {
     stem: 'biology',
     isA: 'animal',
     partOf: ['wing.feathered-wing'],
+    properties: {
+      mass_kg: 0.5,
+      volume_m3: 0.00065,
+      wing_area_m2: 0.08,
+      appendage: 'feathered_wing',
+      gill_present: false,
+    },
     facets: {
       habitat: ['land', 'air'],
       locomotion: ['fly', 'walk'],
@@ -536,6 +671,13 @@ export const CONCEPT_ONTOLOGY: Record<string, ConceptNode> = {
     label: 'Falcon',
     stem: 'biology',
     isA: 'bird',
+    properties: {
+      mass_kg: 0.9,
+      volume_m3: 0.0012,
+      wing_area_m2: 0.115,
+      appendage: 'feathered_wing',
+      gill_present: false,
+    },
     facets: { diet: 'carnivore', habitat: ['air', 'cliff'], locomotion: ['fly', 'walk'] },
   },
   penguin: {
@@ -544,6 +686,15 @@ export const CONCEPT_ONTOLOGY: Record<string, ConceptNode> = {
     stem: 'biology',
     isA: 'bird',
     partOf: ['flipper'],
+    // Measured features only — can_fly=false & can_swim=true are DERIVED by laws.ts (no hardcoded override!)
+    properties: {
+      mass_kg: 23,
+      volume_m3: 0.0225,
+      wing_area_m2: 0.04,
+      appendage: 'flipper',
+      gill_present: false,
+      medium_density_kg_m3: 1025,
+    },
     facets: {
       habitat: ['land', 'sea'],
       locomotion: ['swim', 'walk'],
@@ -552,18 +703,6 @@ export const CONCEPT_ONTOLOGY: Record<string, ConceptNode> = {
       reproduction: 'oviparous',
       covering: 'feathers',
     },
-    overrides: {
-      can_fly: {
-        value: false,
-        depth: 0,
-        reason: 'Defeasible override (depth 0): penguin forelimb is flipper → {swim, walk}, NOT aerial flight.',
-      },
-      can_swim: {
-        value: true,
-        depth: 0,
-        reason: 'Flipper specialization enables rapid underwater propulsion.',
-      },
-    },
   },
   bat: {
     id: 'bat',
@@ -571,6 +710,13 @@ export const CONCEPT_ONTOLOGY: Record<string, ConceptNode> = {
     stem: 'biology',
     isA: 'mammal',
     partOf: ['wing.membranous-wing'],
+    properties: {
+      mass_kg: 0.04,
+      volume_m3: 0.000045,
+      wing_area_m2: 0.015,
+      appendage: 'membranous_wing',
+      gill_present: false,
+    },
     facets: {
       habitat: ['air', 'cave'],
       locomotion: ['fly', 'climb'],
@@ -585,6 +731,13 @@ export const CONCEPT_ONTOLOGY: Record<string, ConceptNode> = {
     stem: 'biology',
     isA: 'animal',
     partOf: ['gill'],
+    properties: {
+      mass_kg: 1.2,
+      volume_m3: 0.00118,
+      appendage: 'fin',
+      gill_present: true,
+      medium_density_kg_m3: 1000,
+    },
     facets: {
       habitat: ['water'],
       locomotion: ['swim'],
@@ -592,8 +745,6 @@ export const CONCEPT_ONTOLOGY: Record<string, ConceptNode> = {
       reproduction: 'oviparous',
     },
     licences: {
-      can_swim: { value: true, condition: 'Aquatic body plan' },
-      can_fly: { value: false, condition: 'Lacks powered wing anatomy' },
       can_walk: { value: false, condition: 'Aquatic fin propulsion' },
     },
   },
@@ -602,6 +753,12 @@ export const CONCEPT_ONTOLOGY: Record<string, ConceptNode> = {
     label: 'Reptile',
     stem: 'biology',
     isA: 'animal',
+    properties: {
+      mass_kg: 2.5,
+      volume_m3: 0.0024,
+      appendage: 'none',
+      gill_present: false,
+    },
     facets: {
       habitat: ['land', 'water'],
       locomotion: ['walk', 'crawl'],
@@ -609,21 +766,22 @@ export const CONCEPT_ONTOLOGY: Record<string, ConceptNode> = {
       reproduction: 'oviparous',
       covering: 'scales',
     },
-    licences: {
-      can_fly: { value: false, condition: 'Lacks wings in extant clades' },
-    },
   },
   glass: {
     id: 'glass',
     label: 'Glass',
     stem: 'chemistry',
     status: 'contextual',
+    // Measured material features only — brittle=true is DERIVED by law_material_fracture!
+    properties: {
+      mass_kg: 2.5,
+      volume_m3: 0.001,
+      bond_type: 'amorphous_silica',
+      ductility_index: 0.02,
+      hardness_mohs: 5.5,
+    },
     facets: { covering: 'amorphous silica solid' },
     licences: {
-      brittle: {
-        value: true,
-        condition: 'Contextual licence (untreated annealed state under sharp impact; tempered laminates vary)',
-      },
       non_zero_divisor: { value: false, condition: 'Material substance, not number' },
     },
   },
@@ -670,6 +828,481 @@ export const CONCEPT_ONTOLOGY: Record<string, ConceptNode> = {
         condition: 'Prerequisite graph (biology & mind) without inheriting organism anatomy',
       },
     },
+  },
+  copper: {
+    id: 'copper',
+    label: 'Copper',
+    stem: 'chemistry',
+    status: 'settled',
+    // All capabilities (ductile, solid phase, sinks in water) derived by laws.ts
+    properties: {
+      mass_kg: 8.96,
+      volume_m3: 0.001,
+      bond_type: 'metallic',
+      ductility_index: 0.72,
+      hardness_mohs: 3.0,
+      temperature_c: 20,
+      melting_point_c: 1085,
+      boiling_point_c: 2562,
+    },
+    facets: { covering: 'metallic crystalline solid' },
+  },
+  water: {
+    id: 'water',
+    label: 'Pure Water',
+    stem: 'chemistry',
+    status: 'settled',
+    // Liquid phase, neutral pH, pOH=7, near-neutral buoyancy derived directly by laws.ts
+    properties: {
+      mass_kg: 1.0,
+      volume_m3: 0.001,
+      medium_density_kg_m3: 1000,
+      temperature_c: 25,
+      melting_point_c: 0,
+      boiling_point_c: 100,
+      ph: 7.0,
+    },
+    facets: { covering: 'polar covalent liquid' },
+  },
+  circuit_12v: {
+    id: 'circuit_12v',
+    label: '12V Ohmic Load',
+    stem: 'artifact',
+    dependsOn: ['physics', 'mathematics'],
+    status: 'settled',
+    // Current (3 A) and power (36 W) derived by law_ohms_law
+    properties: {
+      voltage_v: 12,
+      resistance_ohm: 4,
+    },
+    licences: {
+      executable: { value: true, condition: 'Ohmic DC network obeys I = V / R' },
+    },
+  },
+  iron: {
+    id: 'iron',
+    label: 'Iron',
+    stem: 'chemistry',
+    status: 'settled',
+    // Density (7870 kg/m³), solid phase, metallic ductility derived by laws.ts
+    properties: {
+      mass_kg: 7.87,
+      volume_m3: 0.001,
+      medium_density_kg_m3: 1000,
+      bond_type: 'metallic',
+      ductility_index: 0.58,
+      hardness_mohs: 4.0,
+      temperature_c: 20,
+      melting_point_c: 1538,
+      boiling_point_c: 2862,
+    },
+    facets: { covering: 'ferromagnetic metallic solid' },
+  },
+  ethanol: {
+    id: 'ethanol',
+    label: 'Ethanol',
+    stem: 'chemistry',
+    status: 'settled',
+    // Density (789 kg/m³ -> floats on water), liquid phase at 20°C derived by laws.ts
+    properties: {
+      mass_kg: 0.789,
+      volume_m3: 0.001,
+      medium_density_kg_m3: 1000,
+      temperature_c: 20,
+      melting_point_c: -114,
+      boiling_point_c: 78,
+      moles: 0.5,
+      volume_l: 1.0,
+    },
+    facets: { covering: 'volatile polar organic liquid' },
+  },
+  led_circuit: {
+    id: 'led_circuit',
+    label: '5V LED Resistor Branch',
+    stem: 'artifact',
+    dependsOn: ['physics', 'mathematics'],
+    status: 'settled',
+    // Current (0.02 A) and power (0.1 W) derived by law_ohms_law
+    properties: {
+      voltage_v: 5,
+      resistance_ohm: 250,
+    },
+    licences: {
+      executable: { value: true, condition: 'Series current-limited DC branch' },
+    },
+  },
+  // --- Phase H: General-Knowledge Everyday, Biological & Material Concepts ---
+  albatross: {
+    id: 'albatross',
+    label: 'Albatross',
+    stem: 'biology',
+    isA: 'bird',
+    properties: {
+      mass_kg: 8.5,
+      volume_m3: 0.011,
+      wing_area_m2: 0.62,
+      appendage: 'feathered_wing',
+      gill_present: false,
+      medium_density_kg_m3: 1025,
+    },
+    facets: { habitat: ['air', 'sea'], locomotion: ['fly', 'swim'], diet: 'carnivore' },
+  },
+  ostrich: {
+    id: 'ostrich',
+    label: 'Ostrich',
+    stem: 'biology',
+    isA: 'bird',
+    // Flightlessness derived purely by wing loading (110 / 0.14 = 785.7 kg/m² >> 25 limit) — no override!
+    properties: {
+      mass_kg: 110,
+      volume_m3: 0.112,
+      wing_area_m2: 0.14,
+      appendage: 'feathered_wing',
+      gill_present: false,
+    },
+    facets: { habitat: ['land'], locomotion: ['walk'], diet: 'omnivore' },
+  },
+  whale: {
+    id: 'whale',
+    label: 'Whale',
+    stem: 'biology',
+    isA: 'mammal',
+    partOf: ['flipper'],
+    properties: {
+      mass_kg: 30000,
+      volume_m3: 29.8,
+      appendage: 'flipper',
+      gill_present: false,
+      medium_density_kg_m3: 1025,
+    },
+    facets: { habitat: ['sea'], locomotion: ['swim'], diet: 'carnivore' },
+  },
+  salmon: {
+    id: 'salmon',
+    label: 'Salmon',
+    stem: 'biology',
+    isA: 'fish',
+    properties: {
+      mass_kg: 4.5,
+      volume_m3: 0.0044,
+      appendage: 'fin',
+      gill_present: true,
+      medium_density_kg_m3: 1000,
+    },
+    facets: { habitat: ['water', 'river'], locomotion: ['swim'], diet: 'carnivore' },
+  },
+  ice: {
+    id: 'ice',
+    label: 'Ice',
+    stem: 'chemistry',
+    status: 'settled',
+    // Density 917 kg/m³ -> floats on liquid water (1000 kg/m³); solid phase at -10°C
+    properties: {
+      mass_kg: 0.917,
+      volume_m3: 0.001,
+      medium_density_kg_m3: 1000,
+      temperature_c: -10,
+      melting_point_c: 0,
+      boiling_point_c: 100,
+    },
+    facets: { covering: 'hydrogen-bonded crystalline solid' },
+  },
+  steam: {
+    id: 'steam',
+    label: 'Steam',
+    stem: 'chemistry',
+    status: 'settled',
+    properties: {
+      mass_kg: 0.0006,
+      volume_m3: 0.001,
+      medium_density_kg_m3: 1.2,
+      temperature_c: 110,
+      melting_point_c: 0,
+      boiling_point_c: 100,
+    },
+    facets: { covering: 'vaporized water phase' },
+  },
+  olive_oil: {
+    id: 'olive_oil',
+    label: 'Olive Oil',
+    stem: 'chemistry',
+    status: 'settled',
+    // Density 918 kg/m³ -> floats on water; liquid phase at 20°C
+    properties: {
+      mass_kg: 0.918,
+      volume_m3: 0.001,
+      medium_density_kg_m3: 1000,
+      temperature_c: 20,
+      melting_point_c: -6,
+      boiling_point_c: 300,
+    },
+    facets: { covering: 'nonpolar lipid liquid' },
+  },
+  lemon_juice: {
+    id: 'lemon_juice',
+    label: 'Lemon Juice',
+    stem: 'chemistry',
+    status: 'settled',
+    properties: {
+      mass_kg: 1.03,
+      volume_m3: 0.001,
+      medium_density_kg_m3: 1000,
+      temperature_c: 20,
+      melting_point_c: -2,
+      boiling_point_c: 100,
+      ph: 2.2,
+    },
+    facets: { covering: 'citric aqueous solution' },
+  },
+  seawater: {
+    id: 'seawater',
+    label: 'Seawater',
+    stem: 'chemistry',
+    status: 'settled',
+    properties: {
+      mass_kg: 1.025,
+      volume_m3: 0.001,
+      medium_density_kg_m3: 1000,
+      temperature_c: 18,
+      melting_point_c: -2,
+      boiling_point_c: 100.5,
+      ph: 8.1,
+    },
+    facets: { covering: 'saline aqueous solution' },
+  },
+  aluminum: {
+    id: 'aluminum',
+    label: 'Aluminum',
+    stem: 'chemistry',
+    status: 'settled',
+    properties: {
+      mass_kg: 2.7,
+      volume_m3: 0.001,
+      medium_density_kg_m3: 1000,
+      bond_type: 'metallic',
+      ductility_index: 0.65,
+      hardness_mohs: 2.75,
+      temperature_c: 20,
+      melting_point_c: 660,
+      boiling_point_c: 2470,
+    },
+    facets: { covering: 'lightweight metallic solid' },
+  },
+  quartz: {
+    id: 'quartz',
+    label: 'Quartz',
+    stem: 'chemistry',
+    status: 'settled',
+    properties: {
+      mass_kg: 2.65,
+      volume_m3: 0.001,
+      medium_density_kg_m3: 1000,
+      bond_type: 'covalent_network',
+      ductility_index: 0.02,
+      hardness_mohs: 7.0,
+      temperature_c: 20,
+      melting_point_c: 1713,
+      boiling_point_c: 2230,
+    },
+    facets: { covering: 'crystalline silica mineral' },
+  },
+  oak_wood: {
+    id: 'oak_wood',
+    label: 'Oak Wood',
+    stem: 'chemistry',
+    status: 'settled',
+    properties: {
+      mass_kg: 0.75,
+      volume_m3: 0.001,
+      medium_density_kg_m3: 1000,
+      bond_type: 'polymer',
+      ductility_index: 0.25,
+      hardness_mohs: 2.0,
+    },
+    facets: { covering: 'cellulose-lignin organic composite' },
+  },
+  rain: {
+    id: 'rain',
+    label: 'Rainwater',
+    stem: 'physics',
+    status: 'settled',
+    properties: {
+      mass_kg: 1.0,
+      volume_m3: 0.001,
+      medium_density_kg_m3: 1.225,
+      distance_m: 90,
+      time_s: 10,
+      temperature_c: 12,
+      melting_point_c: 0,
+      boiling_point_c: 100,
+      ph: 5.6,
+    },
+    facets: { covering: 'falling atmospheric liquid water' },
+  },
+  nitrogen_gas: {
+    id: 'nitrogen_gas',
+    label: 'Nitrogen Gas',
+    stem: 'chemistry',
+    status: 'settled',
+    properties: {
+      mass_kg: 0.00125,
+      volume_m3: 0.001,
+      medium_density_kg_m3: 1.225,
+      temperature_c: 20,
+      melting_point_c: -210,
+      boiling_point_c: -196,
+    },
+    facets: { covering: 'diatomic atmospheric gas' },
+  },
+  mercury: {
+    id: 'mercury',
+    label: 'Mercury',
+    stem: 'chemistry',
+    status: 'settled',
+    properties: {
+      mass_kg: 13.534,
+      volume_m3: 0.001,
+      medium_density_kg_m3: 1000,
+      temperature_c: 20,
+      melting_point_c: -38.8,
+      boiling_point_c: 356.7,
+    },
+    facets: { covering: 'liquid elemental metal' },
+  },
+  cork: {
+    id: 'cork',
+    label: 'Cork',
+    stem: 'chemistry',
+    status: 'settled',
+    properties: {
+      mass_kg: 0.24,
+      volume_m3: 0.001,
+      medium_density_kg_m3: 1000,
+      bond_type: 'polymer',
+      ductility_index: 0.45,
+      hardness_mohs: 1.0,
+    },
+    facets: { covering: 'porous suberin plant polymer' },
+  },
+  vinegar: {
+    id: 'vinegar',
+    label: 'Vinegar',
+    stem: 'chemistry',
+    status: 'settled',
+    properties: {
+      mass_kg: 1.01,
+      volume_m3: 0.001,
+      medium_density_kg_m3: 1000,
+      temperature_c: 20,
+      melting_point_c: -2,
+      boiling_point_c: 100.5,
+      ph: 2.4,
+    },
+    facets: { covering: 'dilute acetic aqueous solution' },
+  },
+  baking_soda_solution: {
+    id: 'baking_soda_solution',
+    label: 'Baking Soda Solution',
+    stem: 'chemistry',
+    status: 'settled',
+    properties: {
+      mass_kg: 1.03,
+      volume_m3: 0.001,
+      medium_density_kg_m3: 1000,
+      temperature_c: 20,
+      melting_point_c: -1,
+      boiling_point_c: 100.3,
+      ph: 8.4,
+    },
+    facets: { covering: 'mildly alkaline bicarbonate solution' },
+  },
+  // --- Phase K: Human Biology, Animal Kinematics, Acoustics & Energy Nodes ---
+  human_blood: {
+    id: 'human_blood',
+    label: 'Human Blood',
+    stem: 'biology',
+    status: 'settled',
+    properties: {
+      mass_kg: 1.06,
+      volume_m3: 0.001,
+      medium_density_kg_m3: 1000,
+      temperature_c: 37,
+      melting_point_c: -0.5,
+      boiling_point_c: 100.5,
+      ph: 7.4,
+    },
+    facets: { covering: 'oxygen-carrying aqueous biological fluid' },
+  },
+  stomach_acid: {
+    id: 'stomach_acid',
+    label: 'Stomach Acid',
+    stem: 'biology',
+    status: 'settled',
+    properties: {
+      mass_kg: 1.01,
+      volume_m3: 0.001,
+      medium_density_kg_m3: 1000,
+      temperature_c: 37,
+      melting_point_c: -1,
+      boiling_point_c: 100,
+      ph: 1.8,
+    },
+    facets: { covering: 'hydrochloric gastric digestive fluid' },
+  },
+  cheetah: {
+    id: 'cheetah',
+    label: 'Cheetah',
+    stem: 'biology',
+    isA: 'mammal',
+    properties: {
+      mass_kg: 50,
+      volume_m3: 0.052,
+      distance_m: 300,
+      time_s: 10,
+      appendage: 'none',
+      gill_present: false,
+      medium_density_kg_m3: 1000,
+    },
+    facets: { habitat: ['land'], locomotion: ['walk'], diet: 'carnivore' },
+  },
+  hummingbird: {
+    id: 'hummingbird',
+    label: 'Hummingbird',
+    stem: 'biology',
+    isA: 'bird',
+    properties: {
+      mass_kg: 0.004,
+      volume_m3: 0.000005,
+      wing_area_m2: 0.0012,
+      appendage: 'feathered_wing',
+      gill_present: false,
+    },
+    facets: { habitat: ['air'], locomotion: ['fly'], diet: 'herbivore' },
+  },
+  solar_panel: {
+    id: 'solar_panel',
+    label: 'Solar Panel Load',
+    stem: 'artifact',
+    dependsOn: ['physics', 'mathematics'],
+    status: 'settled',
+    properties: {
+      voltage_v: 18,
+      resistance_ohm: 6,
+    },
+    licences: {
+      executable: { value: true, condition: 'Photovoltaic DC branch modeled as ohmic load' },
+    },
+  },
+  sound_wave: {
+    id: 'sound_wave',
+    label: 'Sound Wave (A4)',
+    stem: 'physics',
+    status: 'settled',
+    properties: {
+      frequency_hz: 440,
+      wavelength_m: 0.78,
+    },
+    facets: { covering: 'longitudinal acoustic wave in air (~20°C)' },
   },
 };
 
@@ -783,6 +1416,7 @@ export function resolveConceptCapabilities(conceptId: string): ResolvedConceptPr
   const taxonChain = chainNodes.map((n) => n.id);
   const resolvedPartOfSet = new Set<string>();
   const resolvedFacets: ConceptFacets = {};
+  const resolvedProperties: EntityProperties = {};
   const capabilities: Record<string, ResolvedCapability> = {};
   const appliedOverrides: ResolvedConceptProfile['appliedOverrides'] = [];
 
@@ -792,6 +1426,9 @@ export function resolveConceptCapabilities(conceptId: string): ResolvedConceptPr
 
     if (node.facets) {
       Object.assign(resolvedFacets, node.facets);
+    }
+    if (node.properties) {
+      Object.assign(resolvedProperties, node.properties);
     }
 
     if (node.partOf) {
@@ -857,10 +1494,45 @@ export function resolveConceptCapabilities(conceptId: string): ResolvedConceptPr
     }
   }
 
+  // Run species-agnostic first-principles laws over resolved measurable properties
+  const derivedLaws = deriveCapabilitiesFromProperties(resolvedProperties);
+  for (const law of derivedLaws) {
+    if (law.status !== 'derived' && law.status !== 'contextual') continue;
+    for (const out of law.outputs) {
+      if (typeof out.value !== 'boolean') continue;
+      const prev = capabilities[out.capability];
+      capabilities[out.capability] = {
+        value: out.value,
+        source: `law:${law.lawId}`,
+        depth: 0,
+        overridden: Boolean(prev && prev.value !== out.value),
+        derivedByLaw: law.lawId,
+        formula: law.formula,
+      };
+      if (prev && prev.value !== out.value) {
+        const existingIdx = appliedOverrides.findIndex((o) => o.capability === out.capability);
+        const record = {
+          capability: out.capability,
+          inherited: prev.value,
+          overriddenTo: out.value,
+          depth: 0,
+          reason: `Derived by ${law.lawName}: ${law.formula} (${out.summary})`,
+        };
+        if (existingIdx >= 0) {
+          appliedOverrides[existingIdx] = record;
+        } else {
+          appliedOverrides.push(record);
+        }
+      }
+    }
+  }
+
   return {
     concept: leaf,
     taxonChain,
     resolvedPartOf: Array.from(resolvedPartOfSet),
+    resolvedProperties,
+    derivedLaws,
     capabilities,
     appliedOverrides,
     resolvedFacets,
@@ -903,6 +1575,10 @@ export function evaluateFrameAssertion(
       : 'Anatomy (part_of): none',
   ];
 
+  for (const law of profile.derivedLaws) {
+    trace.push(`Law [${law.lawId}]: ${law.formula}`);
+  }
+
   for (const ov of profile.appliedOverrides) {
     trace.push(
       `Override [depth ${ov.depth}]: ${ov.capability} (${String(ov.inherited)} → ${String(ov.overriddenTo)}) — ${ov.reason}`
@@ -929,13 +1605,16 @@ export function evaluateFrameAssertion(
   const literalLicensed = Boolean(capEntry?.value);
 
   if (literalLicensed) {
+    const provenance = capEntry!.derivedByLaw
+      ? `derived by ${capEntry!.derivedByLaw} (${capEntry!.formula})`
+      : `licensed by ${capEntry!.source} (depth ${capEntry!.depth})`;
     return {
       allowed: true,
       modality,
       frameId: frame.id,
       conceptId,
       verdict: `ALLOWED [${modality.toUpperCase()}]`,
-      reason: `Capability "${reqCap}" is licensed by ${capEntry!.source} (depth ${capEntry!.depth}).`,
+      reason: `Capability "${reqCap}" is ${provenance}.`,
       inheritanceTrace: trace,
       rendered,
     };
@@ -1022,6 +1701,43 @@ export function formatLogicLineage(domain: LogicDomain): string {
   return getLogicLineage(domain)
     .map((d) => LOGIC_TREE[d].shortLabel)
     .join(' → ');
+}
+
+export interface ContestedBranchEntry {
+  stem: LogicDomain;
+  lineage: string;
+  branch: StemBranchItem;
+}
+
+export function getAllContestedBranches(): ContestedBranchEntry[] {
+  const results: ContestedBranchEntry[] = [];
+  for (const stem of LOGIC_TREE_ORDER) {
+    const lineage = formatLogicLineage(stem);
+    for (const branch of LOGIC_TREE[stem].branches) {
+      if (branch.contestedBranches && branch.contestedBranches.length > 0) {
+        results.push({ stem, lineage, branch });
+      }
+    }
+  }
+  return results;
+}
+
+const CONTESTED_QUERY_MATCHERS: Array<{ branchId: string; re: RegExp }> = [
+  { branchId: 'soc-ethics', re: /\b(?:ethics|ethical|moral|morality|fairness|justice|deontolog\w*|consequential\w*|utilitarian\w*|virtue\s+ethics|rights\s+(?:vs|and|or)\s+outcomes?)\b/i },
+  { branchId: 'soc-governance', re: /\b(?:governance|govern|democracy|republic|subsidiarity|federalism|constitution\w*|political\s+system)\b/i },
+  { branchId: 'mind-consciousness', re: /\b(?:consciousness|conscious|qualia|physicalism|functionalism|dual[\s-]aspect|subjective\s+experience)\b/i },
+  { branchId: 'mind-agency', re: /\b(?:free\s+will|agency|compatibil\w*|incompatibil\w*|determinism\s+and\s+choice|moral\s+responsibility)\b/i },
+  { branchId: 'phys-cosmology', re: /\b(?:cosmolog\w*|big\s+bang|universe\s+origin|origin\s+of\s+(?:the\s+)?universe|bounded[\s-]past|no[\s-]boundary|eternal[\s-]past)\b/i },
+];
+
+export function findContestedBranchByQuery(query: string): ContestedBranchEntry | null {
+  const all = getAllContestedBranches();
+  for (const matcher of CONTESTED_QUERY_MATCHERS) {
+    if (matcher.re.test(query)) {
+      return all.find((e) => e.branch.id === matcher.branchId) ?? null;
+    }
+  }
+  return null;
 }
 
 export function inferLogicDomain(word: string, semanticClass: SemanticClass): LogicDomain {

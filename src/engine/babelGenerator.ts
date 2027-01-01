@@ -1,4 +1,18 @@
 import { analyzePythonComplexity, evaluateMathOrEquation } from './astEvaluator';
+import { buildFactLedgerFromEntries } from './factLedger';
+import {
+  evaluateDensityBuoyancyLaw,
+  evaluateLocomotionLaw,
+  evaluateMaterialFractureLaw,
+  generateStemLawSample,
+} from './laws';
+import {
+  generateChainedStemLawTask,
+  generateLinearAlgebraTask,
+  generateMultiPremiseLogicTask,
+  generateProgramTraceTask,
+  generatePythonComplexityTask,
+} from './reasoningTasks';
 import {
   formatLogicLineage,
   inferLogicDomain,
@@ -6,6 +20,7 @@ import {
   LOGIC_TREE_ORDER,
   resolveConceptCapabilities,
 } from './logicTree';
+import { buildCrossBranchFollowup, getPrimaryHook } from './hooks';
 import {
   checkPilotVerbContract,
   getVerbPreposition,
@@ -107,64 +122,40 @@ const ZERO_ARTICLE_NOUNS = new Set([
   'attention',
   'syntax',
   'silence',
+  'copper',
+  'water',
+  'ethanol',
+  'glass',
+  'voltage',
+  'resistance',
+  'inertia',
+  'friction',
+  'plasma',
+  'carbon',
+  'nitrogen',
+  'oxygen',
+  'helium',
+  'hydrogen',
+  'sulfur',
+  'silicon',
+  'magma',
+  'basalt',
+  'quartz',
+  'cellulose',
+  'chlorophyll',
+  'myelin',
+  'collagen',
+  'dopamine',
+  'consensus',
+  'governance',
+  'prosody',
+  'morphology',
+  'semantics',
+  'pragmatics',
+  'latency',
+  'bandwidth',
+  'telemetry',
 ]);
-
-const STEM_CLOSING_TEMPLATES: Record<LogicDomain, string[]> = {
-  logic: [
-    'No valid inference follows from an inconsistent premise.',
-    'Each step holds only while non-contradiction remains intact.',
-    'From these axioms, every downstream claim inherits strict bounds.',
-    'Consistency keeps the derivation closed against circular leaps.',
-  ],
-  mathematics: [
-    'Structure holds only where the domain remains well defined.',
-    'Every transformation preserves the invariants fixed by its proof.',
-    'Within these bounds, formal objects remain free of undefined leaps.',
-    'Proof fixes the relation independently of surface notation.',
-  ],
-  physics: [
-    'Every transition conserves the quantities fixed by physical law.',
-    'Scale keeps radiative, orbital, and landform motions distinct.',
-    'Local motion stays constrained by mass, light, and force.',
-    'Physical interaction follows measurable bounds across every scale.',
-  ],
-  chemistry: [
-    'Reaction pathways stay fixed by bond type and reagent role.',
-    'Catalysts alter rate without blurring solid and molecular roles.',
-    'Phase boundaries decide what dissolves, oxidizes, or stabilizes.',
-    'Composition determines how each substance responds to change.',
-  ],
-  biology: [
-    'Anatomy and scale keep cellular, catalytic, and organismal roles distinct.',
-    'Living systems sustain order by routing fuel strictly to living cells.',
-    'Each mechanism acts only on the molecular or habitat branch it fits.',
-    'Biological function holds only inside its structural boundary.',
-  ],
-  mind: [
-    'Judgment remains tethered to evidence rather than bare habit.',
-    'Perception and memory stay distinct in how they handle representation.',
-    'Interpretation begins only after attention registers a clear object.',
-    'Clear inquiry keeps observer, faculty, and evidence apart.',
-  ],
-  society: [
-    'Shared records endure only when institutions keep clear custody.',
-    'Roles stay legible when governance, preservation, and mapping remain distinct.',
-    'Collective memory depends on consistent registers across time.',
-    'Norms hold together only while actors respect their defined mandates.',
-  ],
-  artifact: [
-    'Reliable systems separate formal software from physical instruments.',
-    'Every tool acts within the interface defined for its branch.',
-    'Structured indexes keep built archives searchable without drift.',
-    'Explicit schemas prevent silent faults from crossing module boundaries.',
-  ],
-  language: [
-    'Meaning stays legible when syntax, lexicon, and usage align.',
-    'Clear articulation depends on respecting each phrase boundary.',
-    'Form transmits structure only when speaker and system share rules.',
-    'Grammar orders expressions so decoding stays unambiguous.',
-  ],
-};
 
 interface PageVarietyState {
   usedSentenceKeys: Set<string>;
@@ -395,7 +386,7 @@ function generateCohesiveProseParagraph(
   pageState.usedConnectors.add(s2Prefix);
   const s2Text = `${s2Prefix} ${npS2.text} ${advPart}${vp2.text} ${npO2.text}.`;
 
-  // 3. Consequence Sentence: ground obj2 within the same Logical Tree stem without repeating page claims
+  // 3. Consequence Sentence: chain through Layer 3 Cross-Branch Hooks OR unused in-stem triple (zero canned templates!)
   const compatPairs3: Array<{ verb: WordEntry; obj: WordEntry }> = [];
   for (const v of candidateVerbs) {
     for (const o of candidateObjs) {
@@ -414,8 +405,40 @@ function generateCohesiveProseParagraph(
   let s3Verb = verb1;
   let s3Obj = obj2;
   let s3Prep: string | undefined;
+  let s3HookTag = getPrimaryHook(verb2.word);
+  let s3HookTargetDomain: LogicDomain | undefined;
+  let s3RuleLabel: string | undefined;
+  let s3SemanticPath: string | undefined;
+  let s3AstSteps: string[] | undefined;
 
-  if (compatPairs3.length > 0) {
+  const preferCrossBranchHook = compatPairs3.length === 0 || rng() > 0.45;
+  const hooked = preferCrossBranchHook
+    ? buildCrossBranchFollowup({
+        subj: s2Subj,
+        verb: verb2,
+        obj: obj2,
+        sourceDomain: targetDomain,
+        pool,
+        usedSentenceKeys: pageState.usedSentenceKeys,
+        usedClosings: pageState.usedClosings,
+        usedConnectors: pageState.usedConnectors,
+        previousConnector: s2Prefix,
+        rng,
+      })
+    : null;
+
+  if (hooked) {
+    s3Text = hooked.text;
+    s3Subj = hooked.subj;
+    s3Verb = hooked.verb;
+    s3Obj = hooked.obj;
+    s3Prep = hooked.prep;
+    s3HookTag = hooked.hookTag;
+    s3HookTargetDomain = hooked.targetDomain;
+    s3RuleLabel = hooked.ruleLabel;
+    s3SemanticPath = hooked.semanticPath;
+    s3AstSteps = hooked.astSteps;
+  } else if (compatPairs3.length > 0) {
     const picked3 = chooseWeighted(compatPairs3.map((p) => ({ ...p, semanticClass: p.obj.semanticClass })), atmosphere, rng);
     const v3 = picked3.verb;
     const o3 = picked3.obj;
@@ -425,7 +448,9 @@ function generateCohesiveProseParagraph(
     const npO3 = formatNp(o3, adj4, false);
     const vp3 = formatVerbPhrase(obj2, v3, o3);
     const rawS3Connectors = ['Consequently,', 'As a result,', 'Thus,', 'From this,'];
-    const freshS3Connectors = rawS3Connectors.filter((c) => !pageState.usedClosings.has(c));
+    const freshS3Connectors = rawS3Connectors.filter(
+      (c) => c !== s2Prefix && !pageState.usedClosings.has(c) && !pageState.usedConnectors.has(c)
+    );
     const s3Prefix = pick(freshS3Connectors.length > 0 ? freshS3Connectors : rawS3Connectors, rng);
     pageState.usedClosings.add(s3Prefix);
     s3Text = `${s3Prefix} ${npS3.text} ${vp3.text} ${npO3.text}.`;
@@ -433,12 +458,36 @@ function generateCohesiveProseParagraph(
     s3Verb = v3;
     s3Obj = o3;
     s3Prep = vp3.prep;
+    s3HookTag = getPrimaryHook(v3.word);
   } else {
-    const closingPool = STEM_CLOSING_TEMPLATES[targetDomain];
-    const freshClosings = closingPool.filter((c) => !pageState.usedClosings.has(c));
-    const chosenClosing = pick(freshClosings.length > 0 ? freshClosings : closingPool, rng);
-    pageState.usedClosings.add(chosenClosing);
-    s3Text = chosenClosing;
+    // Guaranteed non-canned fallback via general hook engine
+    const lastResort = buildCrossBranchFollowup({
+      subj: subj1,
+      verb: verb1,
+      obj: obj1,
+      sourceDomain: targetDomain,
+      pool,
+      usedSentenceKeys: pageState.usedSentenceKeys,
+      usedClosings: pageState.usedClosings,
+      usedConnectors: pageState.usedConnectors,
+      previousConnector: s2Prefix,
+      rng,
+    });
+    if (lastResort) {
+      s3Text = lastResort.text;
+      s3Subj = lastResort.subj;
+      s3Verb = lastResort.verb;
+      s3Obj = lastResort.obj;
+      s3Prep = lastResort.prep;
+      s3HookTag = lastResort.hookTag;
+      s3HookTargetDomain = lastResort.targetDomain;
+      s3RuleLabel = lastResort.ruleLabel;
+      s3SemanticPath = lastResort.semanticPath;
+      s3AstSteps = lastResort.astSteps;
+    } else {
+      const vp1Fallback = formatVerbPhrase(subj1, verb1, obj1);
+      s3Text = `Thus, ${formatNp(subj1, null, true).text} ${vp1Fallback.text} ${formatNp(obj1, null, true).text}.`;
+    }
   }
 
   const paragraphText = `${s1Text} ${s2Text} ${s3Text}`;
@@ -477,6 +526,7 @@ function generateCohesiveProseParagraph(
         subjectBranch: subj1.wordBranch,
         objectBranch: obj1.wordBranch,
         verbPreposition: vp1.prep,
+        eventHook: getPrimaryHook(verb1.word),
         modality: 'fact',
         inheritanceTrace: subjInheritanceTrace,
         atmosphereContext: atmosphere,
@@ -514,6 +564,7 @@ function generateCohesiveProseParagraph(
         subjectBranch: s2Subj.wordBranch,
         objectBranch: obj2.wordBranch,
         verbPreposition: vp2.prep,
+        eventHook: getPrimaryHook(verb2.word),
         modality: 'fact',
         inheritanceTrace: s2ReusedSubject ? subjInheritanceTrace : undefined,
         atmosphereContext: atmosphere,
@@ -537,20 +588,26 @@ function generateCohesiveProseParagraph(
       modality: 'fact',
       text: s3Text,
       trace: {
-        skeleton: 'CONSEQUENCE_MARKER + CLAUSE',
+        skeleton: s3AstSteps ? 'HOOK_DERIVATION(LAW / AST)' : 'CONSEQUENCE_MARKER + CROSS_BRANCH_CLAUSE',
         rulesApplied: [
           `Logic Tree Stem: ${lineage}`,
-          ...(s3Subj.wordBranch && s3Obj.wordBranch
+          ...(s3RuleLabel
+            ? [s3RuleLabel]
+            : s3Subj.wordBranch && s3Obj.wordBranch
             ? [`Word Sub-Tree Contract: ${s3Subj.wordBranch} --(${s3Verb.thirdPerson ?? s3Verb.word}${s3Prep ? ` ${s3Prep}` : ''})--> ${s3Obj.wordBranch}`]
             : ['Discourse Consequence Linking']),
-          'Logical Thread Closure',
+          ...(s3AstSteps ? s3AstSteps : []),
         ],
-        semanticPath: `[${s3Subj.word}:${s3Subj.wordBranch ?? getWordDomain(s3Subj)}] --(${s3Verb.thirdPerson ?? s3Verb.word}${s3Prep ? ` ${s3Prep}` : ''})--> [${s3Obj.word}:${s3Obj.wordBranch ?? getWordDomain(s3Obj)}]`,
+        semanticPath:
+          s3SemanticPath ??
+          `[${s3Subj.word}:${s3Subj.wordBranch ?? getWordDomain(s3Subj)}] --(${s3Verb.thirdPerson ?? s3Verb.word}${s3Prep ? ` ${s3Prep}` : ''})--> [${s3Obj.word}:${s3Obj.wordBranch ?? getWordDomain(s3Obj)}]`,
         logicDomain: targetDomain,
         logicLineage: lineage,
         subjectBranch: s3Subj.wordBranch,
         objectBranch: s3Obj.wordBranch,
         verbPreposition: s3Prep,
+        eventHook: s3HookTag,
+        hookTargetDomain: s3HookTargetDomain,
         modality: 'fact',
         atmosphereContext: atmosphere,
         parseTree: buildEnglishParseTree([
@@ -674,6 +731,7 @@ function generateSarcasmEntry(
     lineNumber,
     paragraphIndex,
     ruleFamily: 'sarcasm_polarity',
+    modality: 'sarcasm',
     text: sentence,
     targetArrow,
     trace: {
@@ -684,6 +742,7 @@ function generateSarcasmEntry(
         `Atmosphere Framing: ${ATMOSPHERE_BIASES[atmosphere].label}`,
       ],
       semanticPath: `Praise(${adj.word}: +${adj.polarity}) --[TargetArrow]--> Outcome(${target.word}: ${target.polarity})`,
+      modality: 'sarcasm',
       atmosphereContext: atmosphere,
       parseTree: {
         label: 'S (Sarcastic Polarity)',
@@ -932,7 +991,12 @@ export function generateBabelPage(
   if (specialized.length > 0) {
     const pIdx = paragraphs.length;
     const extraEntries: GeneratedEntry[] = [];
-    for (const fam of specialized.slice(0, 2)) {
+    const rotStart = specialized.length > 2 ? (seed >>> 0) % specialized.length : 0;
+    const rotated = [
+      specialized[rotStart % specialized.length],
+      ...(specialized.length > 1 ? [specialized[(rotStart + 1) % specialized.length]] : []),
+    ];
+    for (const fam of rotated) {
       if (fam === 'metaphor_bridge' && logicFocus === 'all') {
         extraEntries.push(generateMetaphorEntry(lineCounter++, pIdx, pool, atmosphere, rng));
       } else if (fam === 'sarcasm_polarity' && (logicFocus === 'all' || logicFocus === 'society' || logicFocus === 'artifact')) {
@@ -949,6 +1013,8 @@ export function generateBabelPage(
     }
   }
 
+  const factLedger = buildFactLedgerFromEntries(entries);
+
   return {
     coordinate: clamped,
     addressString,
@@ -959,6 +1025,7 @@ export function generateBabelPage(
     entries,
     paragraphs,
     pruningStats: countConstructiveEdges(pool, effectiveRules),
+    factLedger,
   };
 }
 
@@ -1193,6 +1260,219 @@ export function reverseLookupSentence(
   return result;
 }
 
+function buildLawReasoningSample(
+  idx: number,
+  seed: number,
+  addressString: string,
+  atmosphere: Atmosphere,
+  mode: 'law_derivation' | 'counterfactual'
+): SyntheticSample | null {
+  const rng = createRng(seed ^ hashString32(`law_sample_${mode}_${idx}`));
+  const variant = idx % 3;
+  const label = `Entity-${String(10 + (seed % 89))}-${idx + 1}`;
+
+  if (variant === 0) {
+    // Wing loading & flight feasibility (or counterfactual mass shift)
+    const appendage = pick(['feathered_wing', 'membranous_wing'] as const, rng);
+    const massKg = Math.round((0.8 + rng() * 6.5) * 10) / 10;
+    const wingAreaM2 = Math.round((0.04 + rng() * 0.28) * 100) / 100;
+    const before = evaluateLocomotionLaw({ mass_kg: massKg, wing_area_m2: wingAreaM2, appendage });
+    const wl1 = before?.outputs.find((o) => o.capability === 'wing_loading_kg_m2')?.value;
+    const fly1 = before?.outputs.find((o) => o.capability === 'can_fly')?.value;
+    if (!before || before.status !== 'derived' || wl1 === undefined || fly1 === undefined) return null;
+
+    if (mode === 'counterfactual') {
+      const doubledMass = Math.round(massKg * 2 * 10) / 10;
+      const after = evaluateLocomotionLaw({ mass_kg: doubledMass, wing_area_m2: wingAreaM2, appendage });
+      const wl2 = after?.outputs.find((o) => o.capability === 'wing_loading_kg_m2')?.value;
+      const fly2 = after?.outputs.find((o) => o.capability === 'can_fly')?.value;
+      if (!after || after.status !== 'derived' || wl2 === undefined || fly2 === undefined) return null;
+
+      return {
+        id: `sample_${idx + 1}`,
+        prompt: `Counterfactual: ${label} (${appendage}) has mass ${massKg} kg and wing area ${wingAreaM2} m². If mass doubles to ${doubledMass} kg with wing area fixed, how do wing loading and powered flight feasibility change?`,
+        completion: `Wing loading rises from ${wl1} kg/m² (can_fly=${String(fly1)}) to ${wl2} kg/m² (can_fly=${String(fly2)}).`,
+        reasoning_trace: [
+          'Modality: [FACT]',
+          'Logic Lineage: Logic → Math → Physics',
+          'Skeleton: COUNTERFACTUAL_LAW_DELTA(law_wing_loading_flight)',
+          `Semantic Path: [${label}:physics] --(law_wing_loading_flight)--> [can_fly:${String(fly1)}->${String(fly2)}]`,
+          'Layer 3 Law: law_wing_loading_flight',
+          `Before: ${before.computationSteps.join(' | ')}`,
+          `After: ${after.computationSteps.join(' | ')}`,
+        ].join(' ; '),
+        coordinate_address: addressString,
+        rules_enforced: ['Layer 3 Law: law_wing_loading_flight', 'AST Verified Arithmetic'],
+        rule_family: 'literal_grammar',
+        logic_domain: 'physics',
+        logic_lineage: formatLogicLineage('physics'),
+        modality: 'fact',
+        atmosphere,
+        task_type: 'counterfactual',
+        semantic_triple: `${label}|wing_loading_delta|${fly1}->${fly2}`,
+      };
+    }
+
+    return {
+      id: `sample_${idx + 1}`,
+      prompt: `Given unknown ${label} with mass = ${massKg} kg, wing area = ${wingAreaM2} m², and appendage = ${appendage}, derive wing loading and whether powered flight is feasible.`,
+      completion: `Wing loading is ${wl1} kg/m²; powered flight is ${fly1 ? 'feasible (can_fly=true)' : 'not feasible (can_fly=false)'}.`,
+      reasoning_trace: [
+        'Modality: [FACT]',
+        'Logic Lineage: Logic → Math → Physics',
+        'Skeleton: PROPERTY_INPUT → LAW_DERIVATION(law_wing_loading_flight)',
+        `Semantic Path: [${label}:physics] --(law_wing_loading_flight)--> [can_fly:${String(fly1)}]`,
+        'Layer 3 Law: law_wing_loading_flight',
+        `Steps: ${before.computationSteps.join(' | ')}`,
+      ].join(' ; '),
+      coordinate_address: addressString,
+      rules_enforced: ['Layer 3 Law: law_wing_loading_flight', 'AST Verified Arithmetic'],
+      rule_family: 'literal_grammar',
+      logic_domain: 'physics',
+      logic_lineage: formatLogicLineage('physics'),
+      modality: 'fact',
+      atmosphere,
+      task_type: 'law_derivation',
+      semantic_triple: `${label}|can_fly|${String(fly1)}`,
+    };
+  }
+
+  if (variant === 1) {
+    // Density & buoyancy
+    const massKg = Math.round((1.2 + rng() * 14) * 10) / 10;
+    const volumeM3 = Math.round((0.001 + rng() * 0.015) * 1000) / 1000;
+    const res = evaluateDensityBuoyancyLaw({ mass_kg: massKg, volume_m3: volumeM3, medium_density_kg_m3: 1000 });
+    const dens = res?.outputs.find((o) => o.capability === 'density_kg_m3')?.value;
+    const floats = res?.outputs.find((o) => o.capability === 'floats')?.value;
+    if (!res || res.status !== 'derived' || dens === undefined || floats === undefined) return null;
+
+    if (mode === 'counterfactual') {
+      const halfVol = Math.round((volumeM3 / 2) * 10000) / 10000;
+      const after = evaluateDensityBuoyancyLaw({ mass_kg: massKg, volume_m3: halfVol, medium_density_kg_m3: 1000 });
+      const dens2 = after?.outputs.find((o) => o.capability === 'density_kg_m3')?.value;
+      const floats2 = after?.outputs.find((o) => o.capability === 'floats')?.value;
+      if (!after || after.status !== 'derived' || dens2 === undefined || floats2 === undefined) return null;
+
+      return {
+        id: `sample_${idx + 1}`,
+        prompt: `Counterfactual: ${label} has mass ${massKg} kg and volume ${volumeM3} m³ in water (1000 kg/m³). If compressed to half volume (${halfVol} m³), how do density and buoyancy change?`,
+        completion: `Density doubles from ${dens} kg/m³ (floats=${String(floats)}) to ${dens2} kg/m³ (floats=${String(floats2)}).`,
+        reasoning_trace: [
+          'Modality: [FACT]',
+          'Logic Lineage: Logic → Math → Physics',
+          'Skeleton: COUNTERFACTUAL_LAW_DELTA(law_density_buoyancy)',
+          `Semantic Path: [${label}:physics] --(law_density_buoyancy)--> [floats:${String(floats)}->${String(floats2)}]`,
+          'Layer 3 Law: law_density_buoyancy',
+          `Before: ${res.computationSteps.join(' | ')}`,
+          `After: ${after.computationSteps.join(' | ')}`,
+        ].join(' ; '),
+        coordinate_address: addressString,
+        rules_enforced: ['Layer 3 Law: law_density_buoyancy', 'AST Verified Arithmetic'],
+        rule_family: 'literal_grammar',
+        logic_domain: 'physics',
+        logic_lineage: formatLogicLineage('physics'),
+        modality: 'fact',
+        atmosphere,
+        task_type: 'counterfactual',
+        semantic_triple: `${label}|buoyancy_delta|${floats}->${floats2}`,
+      };
+    }
+
+    return {
+      id: `sample_${idx + 1}`,
+      prompt: `Given unknown ${label} with mass = ${massKg} kg and volume = ${volumeM3} m³ in water (1000 kg/m³), derive density and whether it floats.`,
+      completion: `Density is ${dens} kg/m³; it ${floats ? 'floats (floats=true)' : 'sinks (floats=false)'} in water.`,
+      reasoning_trace: [
+        'Modality: [FACT]',
+        'Logic Lineage: Logic → Math → Physics',
+        'Skeleton: PROPERTY_INPUT → LAW_DERIVATION(law_density_buoyancy)',
+        `Semantic Path: [${label}:physics] --(law_density_buoyancy)--> [floats:${String(floats)}]`,
+        'Layer 3 Law: law_density_buoyancy',
+        `Steps: ${res.computationSteps.join(' | ')}`,
+      ].join(' ; '),
+      coordinate_address: addressString,
+      rules_enforced: ['Layer 3 Law: law_density_buoyancy', 'AST Verified Arithmetic'],
+      rule_family: 'literal_grammar',
+      logic_domain: 'physics',
+      logic_lineage: formatLogicLineage('physics'),
+      modality: 'fact',
+      atmosphere,
+      task_type: 'law_derivation',
+      semantic_triple: `${label}|floats|${String(floats)}`,
+    };
+  }
+
+  // Material fracture / brittleness
+  const bondType = pick(['covalent_network', 'ionic', 'metallic'] as const, rng);
+  const ductility = Math.round((0.05 + rng() * 0.85) * 100) / 100;
+  const hardness = Math.round((2 + rng() * 7) * 10) / 10;
+  const matRes = evaluateMaterialFractureLaw({
+    bond_type: bondType,
+    ductility_index: ductility,
+    hardness_mohs: hardness,
+  });
+  const brittle = matRes?.outputs.find((o) => o.capability === 'brittle')?.value;
+  if (!matRes || matRes.status !== 'derived' || brittle === undefined) return null;
+
+  if (mode === 'counterfactual') {
+    const newDuctility = Math.min(0.95, Math.round((ductility + 0.35) * 100) / 100);
+    const afterMat = evaluateMaterialFractureLaw({
+      bond_type: bondType,
+      ductility_index: newDuctility,
+      hardness_mohs: hardness,
+    });
+    const brittle2 = afterMat?.outputs.find((o) => o.capability === 'brittle')?.value;
+    if (!afterMat || afterMat.status !== 'derived' || brittle2 === undefined) return null;
+
+    return {
+      id: `sample_${idx + 1}`,
+      prompt: `Counterfactual: unknown material ${label} (${bondType}, hardness ${hardness} Mohs) has ductility_index = ${ductility}. If ductility rises to ${newDuctility}, does brittle fracture change?`,
+      completion: `With ductility shifting ${ductility} → ${newDuctility}, brittle fracture goes from ${String(brittle)} to ${String(brittle2)}.`,
+      reasoning_trace: [
+        'Modality: [FACT]',
+        'Logic Lineage: Logic → Math → Physics → Chemistry',
+        'Skeleton: COUNTERFACTUAL_LAW_DELTA(law_material_fracture)',
+        `Semantic Path: [${label}:chemistry] --(law_material_fracture)--> [brittle:${String(brittle)}->${String(brittle2)}]`,
+        'Layer 3 Law: law_material_fracture',
+        `Before: ${matRes.computationSteps.join(' | ')}`,
+        `After: ${afterMat.computationSteps.join(' | ')}`,
+      ].join(' ; '),
+      coordinate_address: addressString,
+      rules_enforced: ['Layer 3 Law: law_material_fracture'],
+      rule_family: 'literal_grammar',
+      logic_domain: 'chemistry',
+      logic_lineage: formatLogicLineage('chemistry'),
+      modality: 'fact',
+      atmosphere,
+      task_type: 'counterfactual',
+      semantic_triple: `${label}|brittle_delta|${brittle}->${brittle2}`,
+    };
+  }
+
+  return {
+    id: `sample_${idx + 1}`,
+    prompt: `Given unknown material ${label} with bond_type = ${bondType}, ductility_index = ${ductility}, and hardness = ${hardness} Mohs, derive whether it exhibits brittle fracture.`,
+    completion: `${label} is predicted to be ${brittle ? 'brittle (brittle=true)' : 'non-brittle / ductile (brittle=false)'}.`,
+    reasoning_trace: [
+      'Modality: [FACT]',
+      'Logic Lineage: Logic → Math → Physics → Chemistry',
+      'Skeleton: PROPERTY_INPUT → LAW_DERIVATION(law_material_fracture)',
+      `Semantic Path: [${label}:chemistry] --(law_material_fracture)--> [brittle:${String(brittle)}]`,
+      'Layer 3 Law: law_material_fracture',
+      `Steps: ${matRes.computationSteps.join(' | ')}`,
+    ].join(' ; '),
+    coordinate_address: addressString,
+    rules_enforced: ['Layer 3 Law: law_material_fracture'],
+    rule_family: 'literal_grammar',
+    logic_domain: 'chemistry',
+    logic_lineage: formatLogicLineage('chemistry'),
+    modality: 'fact',
+    atmosphere,
+    task_type: 'law_derivation',
+    semantic_triple: `${label}|brittle|${String(brittle)}`,
+  };
+}
+
 export function generateSyntheticBatch(
   count: number,
   pool: WordEntry[],
@@ -1206,22 +1486,175 @@ export function generateSyntheticBatch(
     activeRules.length > 0 ? activeRules : ['literal_grammar'];
   const samples: SyntheticSample[] = [];
   const seenTexts = new Set<string>();
+  const seenTriples = new Set<string>();
+  const familyCounts: Record<RuleFamily, number> = {
+    literal_grammar: 0,
+    metaphor_bridge: 0,
+    sarcasm_polarity: 0,
+    arabic_roots: 0,
+    math_python_ast: 0,
+  };
+  const familyMisses: Record<RuleFamily, number> = {
+    literal_grammar: 0,
+    metaphor_bridge: 0,
+    sarcasm_polarity: 0,
+    arabic_roots: 0,
+    math_python_ast: 0,
+  };
   let attempt = 0;
-  const maxAttempts = Math.max(count * 10, 150);
+  let lawTurn = 0;
+  let literalProseCount = 0;
+  let literalLawCount = 0;
+  const maxAttempts = Math.max(count * 22, 320);
+
+  const pickTargetFamily = (): RuleFamily => {
+    const eligible = effectiveRules.filter((r) => familyMisses[r] < 14);
+    const poolRules = eligible.length > 0 ? eligible : effectiveRules;
+    let best = poolRules[0];
+    // Weight literal_grammar slightly higher (target ~2x other families) when mixed
+    // because it carries both grammar prose and STEM law / counterfactual derivations.
+    const score = (r: RuleFamily) =>
+      r === 'literal_grammar' && poolRules.length > 1
+        ? familyCounts[r] / 2
+        : familyCounts[r];
+    for (const r of poolRules) {
+      if (score(r) < score(best)) best = r;
+    }
+    return best;
+  };
 
   while (samples.length < count && attempt < maxAttempts) {
     const stepSeed = (baseSeed + attempt * 7919) >>> 0;
     const coord = seedToCoordinate(stepSeed);
-    const page = generateBabelPage(coord, pool, arabicRoots, atmosphere, effectiveRules, logicFocus);
-    const matchingEntries = page.entries.filter((e) => effectiveRules.includes(e.ruleFamily));
-    const entry =
-      matchingEntries.length > 0
-        ? matchingEntries[attempt % matchingEntries.length]
-        : page.entries[attempt % page.entries.length];
+    const addressString = formatCoordinate(coord);
+    const targetFamily = pickTargetFamily();
+
+    const tryAccept = (candidate: SyntheticSample | null, isLaw = false): boolean => {
+      if (!candidate) return false;
+      if (seenTexts.has(candidate.completion)) return false;
+      if (candidate.semantic_triple && seenTriples.has(candidate.semantic_triple)) return false;
+      seenTexts.add(candidate.completion);
+      if (candidate.semantic_triple) seenTriples.add(candidate.semantic_triple);
+      familyCounts[candidate.rule_family] += 1;
+      familyMisses[candidate.rule_family] = 0;
+      if (isLaw) {
+        literalLawCount += 1;
+        lawTurn += 1;
+      }
+      samples.push(candidate);
+      return true;
+    };
+
+    // Dedicated multi-step algebra, live Python Big-O & compact execution-trace Q&A
+    if (targetFamily === 'math_python_ast' && attempt % 4 !== 3) {
+      let astTask: SyntheticSample | null = null;
+      if (logicFocus === 'mathematics') {
+        astTask = generateLinearAlgebraTask(samples.length, stepSeed, addressString, atmosphere);
+      } else if (logicFocus === 'artifact') {
+        astTask =
+          familyCounts.math_python_ast % 2 === 1
+            ? generateProgramTraceTask(samples.length, stepSeed, addressString, atmosphere)
+            : generatePythonComplexityTask(samples.length, stepSeed, addressString, atmosphere);
+      } else {
+        const slot = familyCounts.math_python_ast % 3;
+        astTask =
+          slot === 0
+            ? generateLinearAlgebraTask(samples.length, stepSeed, addressString, atmosphere)
+            : slot === 1
+            ? generatePythonComplexityTask(samples.length, stepSeed, addressString, atmosphere)
+            : generateProgramTraceTask(samples.length, stepSeed, addressString, atmosphere);
+      }
+      attempt++;
+      if (tryAccept(astTask)) continue;
+    }
+
+    // Interleave zero-scrape law_derivation, chained two-step laws, multi-premise logic,
+    // and counterfactual tuples when literal_grammar is targeted on STEM-eligible focuses.
+    const lawEligibleFocus =
+      logicFocus === 'all' ||
+      logicFocus === 'logic' ||
+      logicFocus === 'mathematics' ||
+      logicFocus === 'physics' ||
+      logicFocus === 'chemistry' ||
+      logicFocus === 'artifact';
+    const wantLawNow =
+      targetFamily === 'literal_grammar' &&
+      lawEligibleFocus &&
+      literalLawCount < Math.max(1, literalProseCount + 1) &&
+      (literalProseCount > 0 || effectiveRules.length === 1);
+    if (wantLawNow) {
+      const mode = lawTurn % 3 === 2 ? 'counterfactual' : 'law_derivation';
+      let lawSample: SyntheticSample | null = null;
+      if (logicFocus === 'logic' && lawTurn % 2 === 1) {
+        lawSample = generateMultiPremiseLogicTask(samples.length, stepSeed, addressString, atmosphere);
+      } else if (
+        (logicFocus === 'all' || logicFocus === 'physics' || logicFocus === 'chemistry' || logicFocus === 'artifact') &&
+        lawTurn % 5 === 1
+      ) {
+        lawSample = generateChainedStemLawTask(samples.length, stepSeed, addressString, atmosphere, logicFocus);
+      } else if (logicFocus === 'all' && lawTurn % 6 === 4) {
+        lawSample = generateMultiPremiseLogicTask(samples.length, stepSeed, addressString, atmosphere);
+      } else if ((logicFocus === 'all' || logicFocus === 'physics' || logicFocus === 'chemistry') && lawTurn % 5 === 3) {
+        lawSample = buildLawReasoningSample(samples.length, stepSeed, addressString, atmosphere, mode);
+      } else {
+        lawSample =
+          generateStemLawSample(samples.length, stepSeed, addressString, atmosphere, mode, logicFocus) ??
+          buildLawReasoningSample(samples.length, stepSeed, addressString, atmosphere, mode);
+      }
+      attempt++;
+      if (tryAccept(lawSample, true)) continue;
+    }
+
+    const pageRules: RuleFamily[] =
+      targetFamily === 'literal_grammar' ? ['literal_grammar'] : [targetFamily];
+    const page = generateBabelPage(coord, pool, arabicRoots, atmosphere, pageRules, logicFocus);
+    const targetEntries = page.entries.filter((e) => e.ruleFamily === targetFamily);
+    // Do NOT silently fall back to literal_grammar while targetFamily is still eligible;
+    // advance to the next coordinate so scarce families (arabic_roots, sarcasm, metaphor) get fair slots.
+    const allowFallback = familyMisses[targetFamily] >= 14;
+    const candidateList =
+      targetEntries.length > 0
+        ? targetEntries
+        : allowFallback
+        ? page.entries.filter((e) => effectiveRules.includes(e.ruleFamily))
+        : [];
     attempt++;
 
-    if (!entry || seenTexts.has(entry.text)) continue;
+    let acceptedEntry: GeneratedEntry | undefined;
+    let acceptedTriple: string | undefined;
+    for (let k = 0; k < candidateList.length; k++) {
+      const e = candidateList[(attempt + k) % candidateList.length];
+      if (!e || seenTexts.has(e.text)) continue;
+      const completionKey = e.arabicScript ? `${e.arabicScript} — ${e.text}` : e.text;
+      if (seenTexts.has(completionKey)) continue;
+      const semMatchPre = /\[([^:\]]+):[^\]]*\]\s*--\(([^)]+)\)(?:-->|->)\s*\[([^:\]]+):[^\]]*\]/.exec(
+        e.trace.semanticPath
+      );
+      const tri = semMatchPre
+        ? `${semMatchPre[1].toLowerCase()}|${semMatchPre[2].replace(/\s+via\s+\w+$/i, '').trim().toLowerCase()}|${semMatchPre[3].toLowerCase()}`
+        : undefined;
+      if (tri && seenTriples.has(tri)) continue;
+      acceptedEntry = e;
+      acceptedTriple = tri;
+      break;
+    }
+
+    if (!acceptedEntry) {
+      familyMisses[targetFamily] += 1;
+      continue;
+    }
+
+    const entry = acceptedEntry;
+    const semanticTriple = acceptedTriple;
+    const completionText = entry.arabicScript ? `${entry.arabicScript} — ${entry.text}` : entry.text;
     seenTexts.add(entry.text);
+    seenTexts.add(completionText);
+    if (semanticTriple) seenTriples.add(semanticTriple);
+    familyCounts[entry.ruleFamily] += 1;
+    familyMisses[entry.ruleFamily] = 0;
+    if (entry.ruleFamily === 'literal_grammar') {
+      literalProseCount += 1;
+    }
 
     const sampleDomain: LogicDomain =
       entry.trace.logicDomain ??
@@ -1236,7 +1669,25 @@ export function generateSyntheticBatch(
     const sampleModality: ModalityStamp =
       entry.modality ??
       entry.trace.modality ??
-      (entry.ruleFamily === 'metaphor_bridge' ? 'metaphor' : 'fact');
+      (entry.ruleFamily === 'metaphor_bridge'
+        ? 'metaphor'
+        : entry.ruleFamily === 'sarcasm_polarity'
+        ? 'sarcasm'
+        : 'fact');
+
+    const rulesJoined = entry.trace.rulesApplied.join(' ');
+    const taskType =
+      entry.ruleFamily === 'math_python_ast' || /→\s*AST\b/i.test(rulesJoined)
+        ? 'ast_derivation'
+        : entry.ruleFamily === 'metaphor_bridge'
+        ? 'metaphor'
+        : entry.ruleFamily === 'sarcasm_polarity'
+        ? 'sarcasm'
+        : entry.ruleFamily === 'arabic_roots'
+        ? 'arabic_root'
+        : /→\s*law_/i.test(rulesJoined)
+        ? 'law_derivation'
+        : 'prose';
 
     let prompt = '';
     if (entry.ruleFamily === 'literal_grammar') {
@@ -1266,7 +1717,10 @@ export function generateSyntheticBatch(
     samples.push({
       id: `sample_${samples.length + 1}`,
       prompt,
-      completion: entry.arabicScript ? `${entry.arabicScript} — ${entry.text}` : entry.text,
+      completion:
+        entry.arabicScript && !entry.text.startsWith(entry.arabicScript)
+          ? `${entry.arabicScript} — ${entry.text}`
+          : entry.text,
       reasoning_trace: traceSummary,
       coordinate_address: page.addressString,
       rules_enforced: entry.trace.rulesApplied,
@@ -1275,6 +1729,8 @@ export function generateSyntheticBatch(
       logic_lineage: sampleLineage,
       modality: sampleModality,
       atmosphere,
+      task_type: taskType,
+      semantic_triple: semanticTriple,
     });
   }
 
@@ -1285,9 +1741,11 @@ export function formatSamplesAsJsonl(samples: SyntheticSample[]): string {
   return samples
     .map((s) =>
       JSON.stringify({
+        task_type: s.task_type ?? 'prose',
         prompt: s.prompt,
         completion: s.completion,
         reasoning_trace: s.reasoning_trace,
+        semantic_triple: s.semantic_triple,
         coordinate_address: s.coordinate_address,
         rules_enforced: s.rules_enforced,
         logic_domain: s.logic_domain,

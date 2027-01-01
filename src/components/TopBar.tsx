@@ -1,6 +1,6 @@
 import { Shuffle } from 'lucide-react';
 
-export type ActiveTab = 'browse' | 'compose' | 'search' | 'tree' | 'tools';
+export type ActiveTab = 'browse' | 'compose' | 'search' | 'tree' | 'chat' | 'tools';
 
 interface TopBarProps {
   activeTab: ActiveTab;
@@ -13,6 +13,7 @@ const NAV_ITEMS: Array<{ id: ActiveTab; label: string }> = [
   { id: 'compose', label: 'Compose' },
   { id: 'search', label: 'Search' },
   { id: 'tree', label: 'Logic Tree' },
+  { id: 'chat', label: 'Chat' },
   { id: 'tools', label: 'Lexicon & Export' },
 ];
 

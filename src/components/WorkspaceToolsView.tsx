@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { BatchExportView } from './BatchExportView';
+import { FactLedgerWorkbenchView } from './FactLedgerWorkbenchView';
 import { RuleEngineView } from './RuleEngineView';
 import { WordPoolView } from './WordPoolView';
 import type {
@@ -10,7 +11,7 @@ import type {
   WordEntry,
 } from '../engine/types';
 
-type ToolSubTab = 'lexicon' | 'batch' | 'rules';
+type ToolSubTab = 'lexicon' | 'batch' | 'ledger' | 'rules';
 
 interface WorkspaceToolsViewProps {
   pool: WordEntry[];
@@ -51,6 +52,7 @@ export function WorkspaceToolsView({
             [
               { id: 'lexicon', label: 'Word Pool & CSV Import' },
               { id: 'batch', label: 'Synthetic JSONL Export' },
+              { id: 'ledger', label: 'Symbolic Chat' },
               { id: 'rules', label: 'Rules & AST Lab' },
             ] as Array<{ id: ToolSubTab; label: string }>
           ).map((t) => {
@@ -98,6 +100,8 @@ export function WorkspaceToolsView({
           onToggleRule={onToggleRule}
         />
       )}
+
+      {subTab === 'ledger' && <FactLedgerWorkbenchView />}
 
       {subTab === 'rules' && (
         <RuleEngineView

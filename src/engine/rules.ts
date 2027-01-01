@@ -7,6 +7,8 @@ import {
 import {
   checkPilotModifierContract,
   checkPilotVerbContract,
+  matchesBranchPrefix,
+  VERB_FRAME_CONTRACTS,
 } from './wordTree';
 import type {
   Atmosphere,
@@ -519,48 +521,104 @@ export function countConstructiveEdges(
     nounAdjCounts.set(n.id, Math.max(1, c));
   }
 
+  // Precompute verb-independent noun metadata once in O(N)
+  const nounMeta = nouns.map((n) => ({
+    entry: n,
+    anim: n.animacy ?? inferAnimacy(n.word, n.semanticClass),
+    dom: n.logicDomain ?? inferLogicDomain(n.word, n.semanticClass),
+    adjCount: nounAdjCounts.get(n.id) ?? 1,
+  }));
+
   let validPaths = 0;
   for (const verb of verbs) {
-    const validSubjs: WordEntry[] = [];
-    const validObjs: WordEntry[] = [];
     const verbDom = verb.logicDomain ?? inferLogicDomain(verb.word, verb.semanticClass);
+    const contract = VERB_FRAME_CONTRACTS[verb.word];
 
-    for (const s of nouns) {
-      const sAnim = s.animacy ?? inferAnimacy(s.word, s.semanticClass);
-      const sDom = s.logicDomain ?? inferLogicDomain(s.word, s.semanticClass);
-      const sAdjCount = nounAdjCounts.get(s.id) ?? 1;
+    if (contract) {
+      // Exact contracted count: pre-filter clause subjects and objects in O(N)
+      const matchedPairs = contract.clauses.length > 1 ? new Set<string>() : null;
+      for (const clause of contract.clauses) {
+        const subjs = nounMeta.filter(
+          (s) =>
+            matchesBranchPrefix(s.entry.wordBranch, clause.subjectBranches) &&
+            !(clause.excludeSubjectWords?.includes(s.entry.word) ?? false) &&
+            isConceptWordLicensedForVerb(s.entry, verb, allowMetaphor).allowed
+        );
+        if (subjs.length === 0) continue;
+        const objs = nounMeta.filter(
+          (o) =>
+            matchesBranchPrefix(o.entry.wordBranch, clause.objectBranches) &&
+            !(clause.excludeObjectWords?.includes(o.entry.word) ?? false)
+        );
+        if (objs.length === 0) continue;
 
-      for (const o of nouns) {
-        if (s.word === o.word || s.stem === o.stem) continue;
-        const oAnim = o.animacy ?? inferAnimacy(o.word, o.semanticClass);
-        const oDom = o.logicDomain ?? inferLogicDomain(o.word, o.semanticClass);
-        const pilotCheck = checkPilotVerbContract(s, verb, o);
-        if (pilotCheck.handled && !pilotCheck.ok) continue;
+        if (!matchedPairs) {
+          // Single-clause fast path: exact sum minus same-word / same-stem exclusions
+          const totalObjAdj = objs.reduce((acc, o) => acc + o.adjCount, 0);
+          for (const s of subjs) {
+            let blockedObjAdj = 0;
+            for (const o of objs) {
+              if (s.entry.word === o.entry.word || s.entry.stem === o.entry.stem) {
+                blockedObjAdj += o.adjCount;
+              }
+            }
+            validPaths += s.adjCount * (totalObjAdj - blockedObjAdj);
+          }
+        } else {
+          for (const s of subjs) {
+            for (const o of objs) {
+              if (s.entry.word === o.entry.word || s.entry.stem === o.entry.stem) continue;
+              const pk = `${s.entry.id}|${o.entry.id}`;
+              if (!matchedPairs.has(pk)) {
+                matchedPairs.add(pk);
+                validPaths += s.adjCount * o.adjCount;
+              }
+            }
+          }
+        }
+      }
+    } else {
+      // Uncontracted verb fast path: bucket object adjective sums by LogicDomain in O(N)
+      const metSubj =
+        allowMetaphor &&
+        METAPHOR_BRIDGES.some(
+          (b) => b.targetClass === verb.semanticClass || b.sourceClass === verb.semanticClass
+        );
+      const objsByDom = new Map<string, typeof nounMeta>();
+      const objAdjByDom = new Map<string, number>();
+      for (const o of nounMeta) {
+        if (verb.allowedObjects && !verb.allowedObjects.includes(o.anim)) continue;
+        const list = objsByDom.get(o.dom) ?? [];
+        list.push(o);
+        objsByDom.set(o.dom, list);
+        objAdjByDom.set(o.dom, (objAdjByDom.get(o.dom) ?? 0) + o.adjCount);
+      }
 
-        if (!(pilotCheck.handled && pilotCheck.ok)) {
-          const subjFrameOk = !verb.allowedSubjects || verb.allowedSubjects.includes(sAnim);
-          const objFrameOk = !verb.allowedObjects || verb.allowedObjects.includes(oAnim);
-          const metSubj =
-            allowMetaphor &&
-            METAPHOR_BRIDGES.some(
-              (b) =>
-                (b.sourceClass === s.semanticClass && b.targetClass === verb.semanticClass) ||
-                (b.targetClass === s.semanticClass && b.sourceClass === verb.semanticClass)
-            );
-          if (!((subjFrameOk && isLogicStemEdgeValid(sDom, verbDom, oDom, allowMetaphor)) || (metSubj && objFrameOk))) {
+      for (const s of nounMeta) {
+        const subjFrameOk = !verb.allowedSubjects || verb.allowedSubjects.includes(s.anim);
+        const sMet =
+          metSubj &&
+          METAPHOR_BRIDGES.some(
+            (b) =>
+              (b.sourceClass === s.entry.semanticClass && b.targetClass === verb.semanticClass) ||
+              (b.targetClass === s.entry.semanticClass && b.sourceClass === verb.semanticClass)
+          );
+        if (!subjFrameOk && !sMet) continue;
+
+        for (const [oDom, objs] of objsByDom.entries()) {
+          if (!((subjFrameOk && isLogicStemEdgeValid(s.dom, verbDom, oDom as typeof s.dom, allowMetaphor)) || sMet)) {
             continue;
           }
-          if (!objFrameOk) continue;
-        } else {
-          if (!isConceptWordLicensedForVerb(s, verb, allowMetaphor).allowed) continue;
+          let blocked = 0;
+          for (const o of objs) {
+            if (s.entry.word === o.entry.word || s.entry.stem === o.entry.stem) {
+              blocked += o.adjCount;
+            }
+          }
+          validPaths += s.adjCount * ((objAdjByDom.get(oDom) ?? 0) - blocked);
         }
-
-        const oAdjCount = nounAdjCounts.get(o.id) ?? 1;
-        validPaths += sAdjCount * oAdjCount;
       }
     }
-    void validSubjs;
-    void validObjs;
   }
 
   const validConstructivePaths = Math.min(totalCartesianSpace, Math.max(1, validPaths));

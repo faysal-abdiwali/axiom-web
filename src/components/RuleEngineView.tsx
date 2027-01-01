@@ -1,6 +1,15 @@
 import { useState } from 'react';
 import { analyzePythonComplexity, evaluateMathOrEquation } from '../engine/astEvaluator';
 import {
+  formatProgramValue,
+  MAX_CALL_DEPTH,
+  MAX_DICT_KEYS,
+  MAX_LIST_LENGTH,
+  MAX_LOOP_ITERS,
+  MAX_TRACE_STEPS,
+  traceProgramExecution,
+} from '../engine/programTracer';
+import {
   ATMOSPHERE_BIASES,
   evaluateTargetArrowPolarity,
   LITERAL_SUBJECT_COMPATIBILITY,
@@ -44,6 +53,37 @@ const PYTHON_PRESETS = [
   },
 ];
 
+const TRACE_PRESETS = [
+  {
+    label: 'Loop Sum',
+    code: `total = 0\nfor i in range(5):\n    total += i\nprint(total)`,
+  },
+  {
+    label: 'Branching',
+    code: `x = 12\nif x > 10:\n    y = x * 2\nelse:\n    y = x + 5\nprint(y)`,
+  },
+  {
+    label: 'Halving While',
+    code: `n = 16\nsteps = 0\nwhile n > 1:\n    n = n // 2\n    steps += 1\nprint(steps)`,
+  },
+  {
+    label: 'Function Call',
+    code: `def double_inc(n):\n    y = n * 2\n    return y + 1\na = double_inc(4)\nprint(a)`,
+  },
+  {
+    label: 'Array Loop',
+    code: `nums = [3, 5, 8]\ntotal = 0\nnums.append(4)\nfor x in nums:\n    total += x\nprint(total, len(nums))`,
+  },
+  {
+    label: 'Dict Tally',
+    code: `scores = {"alice": 10, "bob": 7}\nscores["carol"] = 9\nscores["alice"] += 4\ntotal = 0\nfor k in scores:\n    total += scores[k]\nprint(total, len(scores))`,
+  },
+  {
+    label: 'Elif & Break',
+    code: `total = 0\nfor n in range(1, 8):\n    if n == 2:\n        continue\n    elif n == 6:\n        break\n    else:\n        total += n\nprint(total)`,
+  },
+];
+
 export function RuleEngineView({
   pool,
   arabicRoots,
@@ -62,9 +102,11 @@ export function RuleEngineView({
   );
 
   // AST Workbench state
-  const [astTab, setAstTab] = useState<'math' | 'python'>('math');
+  const [astTab, setAstTab] = useState<'math' | 'python' | 'trace'>('math');
   const [mathInput, setMathInput] = useState<string>('3 * (x + 4) = 27');
   const [pythonInput, setPythonInput] = useState<string>(PYTHON_PRESETS[0].code);
+  const [traceInput, setTraceInput] = useState<string>(TRACE_PRESETS[0].code);
+  const [traceCursor, setTraceCursor] = useState<number>(0);
 
   const selectedRoot = arabicRoots.find((r) => r.id === selectedRootId) ?? arabicRoots[0];
 
@@ -77,6 +119,9 @@ export function RuleEngineView({
 
   const mathResult = evaluateMathOrEquation(mathInput);
   const pythonResult = analyzePythonComplexity(pythonInput);
+  const traceResult = traceProgramExecution(traceInput);
+  const clampedCursor = traceResult.steps.length === 0 ? 0 : Math.min(traceCursor, traceResult.steps.length - 1);
+  const currentStep = traceResult.steps[clampedCursor];
   const activeAstResult = astTab === 'math' ? mathResult : pythonResult;
 
   return (
@@ -368,7 +413,7 @@ export function RuleEngineView({
             </h2>
           </div>
 
-          <div className="flex border border-[#2C313A] bg-[#0F1114] p-0.5">
+          <div className="flex flex-wrap border border-[#2C313A] bg-[#0F1114] p-0.5">
             <button
               type="button"
               onClick={() => setAstTab('math')}
@@ -389,9 +434,210 @@ export function RuleEngineView({
             >
               Python Loop Big-O
             </button>
+            <button
+              type="button"
+              onClick={() => setAstTab('trace')}
+              aria-pressed={astTab === 'trace'}
+              className={`px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
+                astTab === 'trace' ? 'bg-[#1D222B] text-[#ECE8DF]' : 'text-[#9A958C] hover:text-[#ECE8DF]'
+              }`}
+            >
+              Execution Trace
+            </button>
           </div>
         </div>
 
+        {astTab === 'trace' ? (
+          <div className="mt-5 grid gap-6 lg:grid-cols-12">
+            <div className="lg:col-span-6 space-y-3 min-w-0">
+              <div className="flex flex-wrap items-center gap-3 text-xs">
+                <span className="text-[#9A958C]">Presets:</span>
+                {TRACE_PRESETS.map((preset) => (
+                  <button
+                    key={preset.label}
+                    type="button"
+                    onClick={() => {
+                      setTraceInput(preset.code);
+                      setTraceCursor(0);
+                    }}
+                    className="text-[#C29B61] hover:underline"
+                  >
+                    {preset.label}
+                  </button>
+                ))}
+              </div>
+              <div>
+                <label htmlFor="ast-trace-input" className="block text-xs font-medium text-[#9A958C] mb-1">
+                  Safe Imperative Snippet (max {MAX_LOOP_ITERS} loop iterations · {MAX_TRACE_STEPS} steps · {MAX_CALL_DEPTH} call depth · {MAX_LIST_LENGTH} list items · {MAX_DICT_KEYS} dict keys)
+                </label>
+                <textarea
+                  id="ast-trace-input"
+                  rows={7}
+                  value={traceInput}
+                  onChange={(e) => {
+                    setTraceInput(e.target.value);
+                    setTraceCursor(0);
+                  }}
+                  className="w-full border border-[#2C313A] bg-[#0F1114] px-3.5 py-2.5 font-mono text-xs leading-relaxed text-[#ECE8DF] focus:border-[#C29B61] focus:outline-none"
+                />
+              </div>
+              {traceResult.ast && (
+                <div className="border border-[#262A32] bg-[#0F1114] p-4">
+                  <p className="text-[11px] uppercase tracking-wider text-[#9A958C] mb-1.5">
+                    Parsed Program AST
+                  </p>
+                  <ParseTreeView node={traceResult.ast} />
+                </div>
+              )}
+            </div>
+
+            <div className="lg:col-span-6 border border-[#262A32] bg-[#0F1114] p-4 space-y-4 min-w-0">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#262A32] pb-2.5">
+                <span className="text-xs font-medium text-[#9A958C]">
+                  {traceResult.ok ? 'Deterministic Frame Stepper' : 'Tracer Diagnostic'}
+                </span>
+                <span
+                  className={`font-mono text-xs font-semibold tabular-nums ${
+                    traceResult.ok ? 'text-[#6BA37A]' : 'text-[#E07A68]'
+                  }`}
+                >
+                  {traceResult.ok
+                    ? `${traceResult.steps.length} step${traceResult.steps.length === 1 ? '' : 's'}${traceResult.truncated ? ' (capped)' : ''}`
+                    : 'Syntax / Runtime Error'}
+                </span>
+              </div>
+
+              {!traceResult.ok && (
+                <p className="font-mono text-xs text-[#E07A68] break-words">
+                  {traceResult.error}
+                </p>
+              )}
+
+              {traceResult.steps.length > 0 && currentStep && (
+                <>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-mono text-xs text-[#ECE8DF] tabular-nums">
+                      Step {currentStep.stepNumber} / {traceResult.steps.length} · Line {currentStep.lineNo}
+                    </span>
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => setTraceCursor(0)}
+                        disabled={clampedCursor === 0}
+                        className="border border-[#2C313A] px-2 py-1 text-[11px] font-mono text-[#D6D1C7] disabled:opacity-40 hover:border-[#C29B61]"
+                      >
+                        Reset
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setTraceCursor((c) => Math.max(0, c - 1))}
+                        disabled={clampedCursor === 0}
+                        className="border border-[#2C313A] px-2 py-1 text-[11px] font-mono text-[#D6D1C7] disabled:opacity-40 hover:border-[#C29B61]"
+                      >
+                        Prev
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setTraceCursor((c) => Math.min(traceResult.steps.length - 1, c + 1))}
+                        disabled={clampedCursor >= traceResult.steps.length - 1}
+                        className="border border-[#2C313A] px-2 py-1 text-[11px] font-mono text-[#D6D1C7] disabled:opacity-40 hover:border-[#C29B61]"
+                      >
+                        Next
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setTraceCursor(traceResult.steps.length - 1)}
+                        disabled={clampedCursor >= traceResult.steps.length - 1}
+                        className="border border-[#2C313A] px-2 py-1 text-[11px] font-mono text-[#D6D1C7] disabled:opacity-40 hover:border-[#C29B61]"
+                      >
+                        End
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="border border-[#262A32] bg-[#14171B] px-3 py-2 font-mono text-xs text-[#C29B61] break-words">
+                    {currentStep.statement}
+                    {currentStep.branchTaken !== undefined && (
+                      <span className="ml-2 text-[#7AA2C7]">→ {String(currentStep.branchTaken)}</span>
+                    )}
+                    {currentStep.output !== undefined && (
+                      <span className="ml-2 text-[#6BA37A]">→ stdout: {currentStep.output}</span>
+                    )}
+                  </div>
+
+                  {currentStep.callStack && currentStep.callStack.length > 0 && (
+                    <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-mono">
+                      <span className="uppercase tracking-wider text-[#9A958C] mr-1">
+                        Call Stack ({currentStep.callStack.length}/{MAX_CALL_DEPTH}):
+                      </span>
+                      {currentStep.callStack.map((frame, i) => (
+                        <span key={`${frame}-${i}`} className="inline-flex items-center gap-1.5">
+                          {i > 0 && <span className="text-[#454A54]" aria-hidden="true">→</span>}
+                          <span
+                            className={
+                              i === currentStep.callStack!.length - 1
+                                ? 'text-[#ECE8DF] underline decoration-[#C29B61]/70 underline-offset-2'
+                                : 'text-[#78746C]'
+                            }
+                          >
+                            {frame}
+                          </span>
+                        </span>
+                      ))}
+                    </div>
+                  )}
+
+                  <div>
+                    <p className="text-[11px] uppercase tracking-wider text-[#9A958C] mb-1.5">
+                      Memory State at Step {currentStep.stepNumber}
+                    </p>
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-left text-xs border-collapse font-mono">
+                        <thead>
+                          <tr className="border-b border-[#262A32] text-[#9A958C]">
+                            <th className="py-1.5 pr-4 font-medium">Variable</th>
+                            <th className="py-1.5 font-medium text-right">Value</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-[#20242B]">
+                          {Object.entries(currentStep.env).map(([k, v]) => {
+                            const isChanged = k === currentStep.changedVar;
+                            return (
+                              <tr key={k} className={isChanged ? 'bg-[#C29B61]/10' : ''}>
+                                <td className="py-1.5 pr-4 text-[#ECE8DF]">{k}</td>
+                                <td className={`py-1.5 text-right tabular-nums ${isChanged ? 'text-[#C29B61] font-semibold' : 'text-[#D6D1C7]'}`}>
+                                  {formatProgramValue(v)}
+                                </td>
+                              </tr>
+                            );
+                          })}
+                          {Object.keys(currentStep.env).length === 0 && (
+                            <tr>
+                              <td colSpan={2} className="py-2 text-[#78746C]">
+                                (empty environment)
+                              </td>
+                            </tr>
+                          )}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+
+                  {traceResult.outputs.length > 0 && (
+                    <div className="border-t border-[#262A32] pt-3">
+                      <p className="text-[11px] uppercase tracking-wider text-[#9A958C] mb-1">
+                        Final Stdout
+                      </p>
+                      <p className="font-mono text-xs text-[#6BA37A]">
+                        {traceResult.outputs.join(' · ')}
+                      </p>
+                    </div>
+                  )}
+                </>
+              )}
+            </div>
+          </div>
+        ) : (
         <div className="mt-5 grid gap-6 lg:grid-cols-12">
           <div className="lg:col-span-6 space-y-3">
             {astTab === 'math' ? (
@@ -492,6 +738,7 @@ export function RuleEngineView({
             )}
           </div>
         </div>
+        )}
       </section>
     </div>
   );

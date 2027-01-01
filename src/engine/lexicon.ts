@@ -1,4 +1,6 @@
 import { inferLogicDomain, normalizeLogicDomain } from './logicTree';
+import { WORD_SUBTREE_META } from './wordTree';
+import { LEXICON_EXPANSION_PACK } from './lexiconExpansion';
 import type {
   Animacy,
   ArabicRootEntry,
@@ -64,6 +66,14 @@ export const STARTER_WORD_POOL: WordEntry[] = [
   w('syntax', 'syntax', 'noun', 'logic', 0.4, { logicDomain: 'language', wordBranch: 'language/system', animacy: 'concept', countability: 'uncountable', plural: 'syntaxes' }),
   w('lexicon', 'lexicon', 'noun', 'cognition', 0.5, { logicDomain: 'language', wordBranch: 'language/system', animacy: 'concept', countability: 'countable', plural: 'lexicons' }),
   w('phrase', 'phras', 'noun', 'abstract', 0.4, { logicDomain: 'language', wordBranch: 'language/unit', animacy: 'concept', countability: 'countable', plural: 'phrases' }),
+  w('clause', 'claus', 'noun', 'abstract', 0.4, { logicDomain: 'language', wordBranch: 'language/unit', animacy: 'concept', countability: 'countable', plural: 'clauses' }),
+  w('morpheme', 'morphem', 'noun', 'abstract', 0.4, { logicDomain: 'language', wordBranch: 'language/unit', animacy: 'concept', countability: 'countable', plural: 'morphemes' }),
+  w('predicate', 'predic', 'noun', 'logic', 0.4, { logicDomain: 'language', wordBranch: 'language/unit', animacy: 'concept', countability: 'countable', plural: 'predicates' }),
+  w('phoneme', 'phonem', 'noun', 'abstract', 0.4, { logicDomain: 'language', wordBranch: 'language/unit', animacy: 'concept', countability: 'countable', plural: 'phonemes' }),
+  w('cache', 'cach', 'noun', 'software', 0.3, { logicDomain: 'artifact', wordBranch: 'artifact/software', animacy: 'software', countability: 'countable', plural: 'caches' }),
+  w('protocol', 'protocol', 'noun', 'software', 0.4, { logicDomain: 'artifact', wordBranch: 'artifact/software', animacy: 'software', countability: 'countable', plural: 'protocols' }),
+  w('scheduler', 'schedul', 'noun', 'software', 0.3, { logicDomain: 'artifact', wordBranch: 'artifact/software', animacy: 'software', countability: 'countable', plural: 'schedulers' }),
+  w('router', 'rout', 'noun', 'artifact', 0.3, { logicDomain: 'artifact', wordBranch: 'artifact/hardware', animacy: 'instrument', countability: 'countable', plural: 'routers' }),
   w('evidence', 'evid', 'noun', 'cognition', 0.5, { logicDomain: 'mind', wordBranch: 'mind/representation', animacy: 'concept', countability: 'uncountable', plural: 'evidence' }),
   w('outage', 'outag', 'noun', 'software', -0.9, { logicDomain: 'artifact', wordBranch: 'artifact/failure', animacy: 'concept', countability: 'countable', plural: 'outages' }),
   w('regression', 'regress', 'noun', 'software', -0.8, { logicDomain: 'artifact', wordBranch: 'artifact/failure', animacy: 'concept', countability: 'countable', plural: 'regressions' }),
@@ -101,7 +111,16 @@ export const STARTER_WORD_POOL: WordEntry[] = [
   w('fish', 'fish', 'noun', 'living', 0.3, { logicDomain: 'biology', wordBranch: 'biology/animal/aquatic', conceptId: 'fish', animacy: 'living', countability: 'countable', plural: 'fish' }),
   w('reptile', 'reptil', 'noun', 'living', 0.2, { logicDomain: 'biology', wordBranch: 'biology/animal/terrestrial', conceptId: 'reptile', animacy: 'living', countability: 'countable', plural: 'reptiles' }),
   w('seed', 'seed', 'noun', 'living', 0.4, { logicDomain: 'biology', wordBranch: 'biology/botanical', animacy: 'living', countability: 'countable', plural: 'seeds' }),
-  w('root', 'root', 'noun', 'living', 0.3, { logicDomain: 'biology', wordBranch: 'biology/botanical', animacy: 'living', countability: 'countable', plural: 'roots' }),
+  w('root', 'root', 'noun', 'living', 0.3, {
+    logicDomain: 'biology',
+    wordBranch: 'biology/botanical',
+    senseId: 'botanical_root',
+    senseLabel: 'Plant Root',
+    senseNote: 'Underground vascular organ anchoring plants and absorbing water and nutrients.',
+    animacy: 'living',
+    countability: 'countable',
+    plural: 'roots',
+  }),
   w('glacier', 'glacier', 'noun', 'nature', 0.1, { logicDomain: 'physics', wordBranch: 'physics/landscape/force', animacy: 'nature', countability: 'countable', plural: 'glaciers' }),
   w('river', 'river', 'noun', 'nature', 0.3, { logicDomain: 'physics', wordBranch: 'physics/landscape/force', animacy: 'nature', countability: 'countable', plural: 'rivers' }),
   w('granite', 'granit', 'noun', 'nature', 0.1, { logicDomain: 'physics', wordBranch: 'physics/landscape/solid', animacy: 'nature', countability: 'uncountable', plural: 'granite' }),
@@ -334,6 +353,9 @@ export const STARTER_WORD_POOL: WordEntry[] = [
   w('proposition', 'proposit', 'noun', 'logic', 0.4, { logicDomain: 'logic', wordBranch: 'logic/derivation', animacy: 'concept', countability: 'countable', plural: 'propositions' }),
   w('tautology', 'tautolog', 'noun', 'logic', 0.3, { logicDomain: 'logic', wordBranch: 'logic/derivation', animacy: 'concept', countability: 'countable', plural: 'tautologies' }),
   w('contradiction', 'contradict', 'noun', 'logic', -0.7, { logicDomain: 'logic', wordBranch: 'logic/error', animacy: 'concept', countability: 'countable', plural: 'contradictions' }),
+  w('hypothesis', 'hypothes', 'noun', 'logic', 0.4, { logicDomain: 'logic', wordBranch: 'logic/foundation', animacy: 'concept', countability: 'countable', plural: 'hypotheses' }),
+  w('conjecture', 'conjectur', 'noun', 'logic', 0.3, { logicDomain: 'logic', wordBranch: 'logic/derivation', animacy: 'concept', countability: 'countable', plural: 'conjectures' }),
+  w('fallacy', 'fallaci', 'noun', 'logic', -0.75, { logicDomain: 'logic', wordBranch: 'logic/error', animacy: 'concept', countability: 'countable', plural: 'fallacies' }),
   w('entails', 'entail', 'verb', 'logic', 0.5, { logicDomain: 'logic', thirdPerson: 'entails', pastTense: 'entailed', allowedSubjects: ['concept'], allowedObjects: ['concept'] }),
   w('implies', 'impli', 'verb', 'logic', 0.4, { logicDomain: 'logic', thirdPerson: 'implies', pastTense: 'implied', allowedSubjects: ['concept'], allowedObjects: ['concept'] }),
   w('grounds', 'ground', 'verb', 'logic', 0.5, { logicDomain: 'logic', thirdPerson: 'grounds', pastTense: 'grounded', allowedSubjects: ['concept'], allowedObjects: ['concept'] }),
@@ -347,6 +369,11 @@ export const STARTER_WORD_POOL: WordEntry[] = [
   w('manifold', 'manifold', 'noun', 'logic', 0.4, { logicDomain: 'mathematics', wordBranch: 'mathematics/object', animacy: 'concept', countability: 'countable', plural: 'manifolds' }),
   w('integral', 'integr', 'noun', 'logic', 0.5, { logicDomain: 'mathematics', wordBranch: 'mathematics/object', animacy: 'concept', countability: 'countable', plural: 'integrals' }),
   w('zero', 'zero', 'noun', 'logic', 0.1, { logicDomain: 'mathematics', wordBranch: 'mathematics/boundary', conceptId: 'zero', animacy: 'concept', countability: 'uncountable', plural: 'zeros' }),
+  w('lemma', 'lemma', 'noun', 'logic', 0.5, { logicDomain: 'mathematics', wordBranch: 'mathematics/structure', animacy: 'concept', countability: 'countable', plural: 'lemmas' }),
+  w('corollary', 'corollari', 'noun', 'logic', 0.5, { logicDomain: 'mathematics', wordBranch: 'mathematics/structure', animacy: 'concept', countability: 'countable', plural: 'corollaries' }),
+  w('vector', 'vector', 'noun', 'logic', 0.4, { logicDomain: 'mathematics', wordBranch: 'mathematics/object', animacy: 'concept', countability: 'countable', plural: 'vectors' }),
+  w('polynomial', 'polynomi', 'noun', 'logic', 0.4, { logicDomain: 'mathematics', wordBranch: 'mathematics/object', animacy: 'concept', countability: 'countable', plural: 'polynomials' }),
+  w('derivative', 'deriv', 'noun', 'logic', 0.5, { logicDomain: 'mathematics', wordBranch: 'mathematics/object', animacy: 'concept', countability: 'countable', plural: 'derivatives' }),
   w('proves', 'prove', 'verb', 'logic', 0.7, { logicDomain: 'mathematics', thirdPerson: 'proves', pastTense: 'proved', allowedSubjects: ['human', 'concept'], allowedObjects: ['concept'] }),
   w('transforms', 'transform', 'verb', 'logic', 0.4, { logicDomain: 'mathematics', thirdPerson: 'transforms', pastTense: 'transformed', allowedSubjects: ['concept'], allowedObjects: ['concept'] }),
   w('bounds', 'bound', 'verb', 'logic', 0.4, { logicDomain: 'mathematics', thirdPerson: 'bounds', pastTense: 'bounded', allowedSubjects: ['concept'], allowedObjects: ['concept'] }),
@@ -363,6 +390,10 @@ export const STARTER_WORD_POOL: WordEntry[] = [
   w('prism', 'prism', 'noun', 'artifact', 0.4, { logicDomain: 'physics', wordBranch: 'physics/optics-instrument', animacy: 'instrument', countability: 'countable', plural: 'prisms' }),
   w('planet', 'planet', 'noun', 'nature', 0.4, { logicDomain: 'physics', wordBranch: 'physics/celestial/body', animacy: 'nature', countability: 'countable', plural: 'planets' }),
   w('star', 'star', 'noun', 'nature', 0.5, { logicDomain: 'physics', wordBranch: 'physics/celestial/star', animacy: 'nature', countability: 'countable', plural: 'stars' }),
+  w('asteroid', 'asteroid', 'noun', 'nature', 0.2, { logicDomain: 'physics', wordBranch: 'physics/celestial/body', animacy: 'nature', countability: 'countable', plural: 'asteroids' }),
+  w('comet', 'comet', 'noun', 'nature', 0.3, { logicDomain: 'physics', wordBranch: 'physics/celestial/body', animacy: 'nature', countability: 'countable', plural: 'comets' }),
+  w('lens', 'len', 'noun', 'artifact', 0.4, { logicDomain: 'physics', wordBranch: 'physics/optics-instrument', animacy: 'instrument', countability: 'countable', plural: 'lenses' }),
+  w('canyon', 'canyon', 'noun', 'nature', 0.2, { logicDomain: 'physics', wordBranch: 'physics/landscape/solid', animacy: 'nature', countability: 'countable', plural: 'canyons' }),
   w('refracts', 'refract', 'verb', 'nature', 0.4, { logicDomain: 'physics', thirdPerson: 'refracts', pastTense: 'refracted', allowedSubjects: ['instrument', 'nature'], allowedObjects: ['nature'] }),
   w('orbits', 'orbit', 'verb', 'nature', 0.4, { logicDomain: 'physics', thirdPerson: 'orbits', pastTense: 'orbited', allowedSubjects: ['nature'], allowedObjects: ['nature'] }),
   w('accelerates', 'acceler', 'verb', 'nature', 0.4, { logicDomain: 'physics', thirdPerson: 'accelerates', pastTense: 'accelerated', allowedSubjects: ['nature'], allowedObjects: ['nature', 'instrument'] }),
@@ -378,7 +409,16 @@ export const STARTER_WORD_POOL: WordEntry[] = [
   w('compound', 'compound', 'noun', 'nature', 0.4, { logicDomain: 'chemistry', wordBranch: 'chemistry/substance/compound', animacy: 'nature', countability: 'countable', plural: 'compounds' }),
   w('catalyst', 'cataly', 'noun', 'nature', 0.5, { logicDomain: 'chemistry', wordBranch: 'chemistry/substance/agent', animacy: 'nature', countability: 'countable', plural: 'catalysts' }),
   w('solvent', 'solvent', 'noun', 'nature', 0.3, { logicDomain: 'chemistry', wordBranch: 'chemistry/substance/agent', animacy: 'nature', countability: 'countable', plural: 'solvents' }),
-  w('solution', 'solut', 'noun', 'nature', 0.3, { logicDomain: 'chemistry', wordBranch: 'chemistry/substance/mixture', animacy: 'nature', countability: 'countable', plural: 'solutions' }),
+  w('solution', 'solut', 'noun', 'nature', 0.3, {
+    logicDomain: 'chemistry',
+    wordBranch: 'chemistry/substance/mixture',
+    senseId: 'aqueous_solution',
+    senseLabel: 'Chemical Solution',
+    senseNote: 'Homogeneous fluid mixture of solute dissolved uniformly inside a solvent.',
+    animacy: 'nature',
+    countability: 'countable',
+    plural: 'solutions',
+  }),
   w('crystal', 'crystal', 'noun', 'nature', 0.4, { logicDomain: 'chemistry', wordBranch: 'chemistry/material/solid', animacy: 'nature', countability: 'countable', plural: 'crystals' }),
   w('mineral', 'miner', 'noun', 'nature', 0.3, { logicDomain: 'chemistry', wordBranch: 'chemistry/material/solid', animacy: 'nature', countability: 'countable', plural: 'minerals' }),
   w('polymer', 'polymer', 'noun', 'nature', 0.3, { logicDomain: 'chemistry', wordBranch: 'chemistry/substance/compound', animacy: 'nature', countability: 'countable', plural: 'polymers' }),
@@ -386,6 +426,10 @@ export const STARTER_WORD_POOL: WordEntry[] = [
   w('reagent', 'reagent', 'noun', 'nature', 0.3, { logicDomain: 'chemistry', wordBranch: 'chemistry/substance/agent', animacy: 'nature', countability: 'countable', plural: 'reagents' }),
   w('reaction', 'react', 'noun', 'nature', 0.4, { logicDomain: 'chemistry', wordBranch: 'chemistry/process', animacy: 'nature', countability: 'countable', plural: 'reactions' }),
   w('glass', 'glass', 'noun', 'nature', 0.1, { logicDomain: 'chemistry', wordBranch: 'chemistry/material/solid', conceptId: 'glass', animacy: 'nature', countability: 'uncountable', plural: 'glass' }),
+  w('copper', 'copper', 'noun', 'nature', 0.3, { logicDomain: 'chemistry', wordBranch: 'chemistry/material/solid', conceptId: 'copper', animacy: 'nature', countability: 'uncountable', plural: 'copper' }),
+  w('alloy', 'alloy', 'noun', 'nature', 0.3, { logicDomain: 'chemistry', wordBranch: 'chemistry/material/solid', animacy: 'nature', countability: 'countable', plural: 'alloys' }),
+  w('water', 'water', 'noun', 'nature', 0.4, { logicDomain: 'chemistry', wordBranch: 'chemistry/substance/mixture', conceptId: 'water', animacy: 'nature', countability: 'uncountable', plural: 'water' }),
+  w('ethanol', 'ethanol', 'noun', 'nature', 0.2, { logicDomain: 'chemistry', wordBranch: 'chemistry/substance/mixture', conceptId: 'ethanol', animacy: 'nature', countability: 'uncountable', plural: 'ethanol' }),
   w('catalyzes', 'cataly', 'verb', 'nature', 0.5, { logicDomain: 'chemistry', thirdPerson: 'catalyzes', pastTense: 'catalyzed', allowedSubjects: ['nature'], allowedObjects: ['nature'] }),
   w('dissolves', 'dissolv', 'verb', 'nature', 0.2, { logicDomain: 'chemistry', thirdPerson: 'dissolves', pastTense: 'dissolved', allowedSubjects: ['nature'], allowedObjects: ['nature'] }),
   w('oxidizes', 'oxid', 'verb', 'nature', 0.1, { logicDomain: 'chemistry', thirdPerson: 'oxidizes', pastTense: 'oxidized', allowedSubjects: ['nature'], allowedObjects: ['nature'] }),
@@ -396,7 +440,16 @@ export const STARTER_WORD_POOL: WordEntry[] = [
   w('covalent', 'coval', 'adjective', 'nature', 0.3, { logicDomain: 'chemistry', modifierDomain: 'natural' }),
 
   // Biology Stem (Built on Chemistry — living cells separated from protein catalysts!)
-  w('cell', 'cell', 'noun', 'living', 0.4, { logicDomain: 'biology', wordBranch: 'biology/cell', animacy: 'living', countability: 'countable', plural: 'cells' }),
+  w('cell', 'cell', 'noun', 'living', 0.4, {
+    logicDomain: 'biology',
+    wordBranch: 'biology/cell',
+    senseId: 'living_cell',
+    senseLabel: 'Biological Cell',
+    senseNote: 'Membrane-bound living unit that metabolizes fuel and replicates genetic material.',
+    animacy: 'living',
+    countability: 'countable',
+    plural: 'cells',
+  }),
   w('enzyme', 'enzym', 'noun', 'living', 0.5, { logicDomain: 'biology', wordBranch: 'biology/molecular/catalyst', animacy: 'living', countability: 'countable', plural: 'enzymes' }),
   w('genome', 'genom', 'noun', 'living', 0.5, { logicDomain: 'biology', wordBranch: 'biology/molecular/structure', animacy: 'living', countability: 'countable', plural: 'genomes' }),
   w('protein', 'protein', 'noun', 'living', 0.4, { logicDomain: 'biology', wordBranch: 'biology/molecular/structure', animacy: 'living', countability: 'countable', plural: 'proteins' }),
@@ -445,6 +498,7 @@ export const STARTER_WORD_POOL: WordEntry[] = [
   w('range', 'rang', 'code_token', 'logic', 0.0, { logicDomain: 'artifact' }),
   w('sum', 'sum', 'math_token', 'logic', 0.2, { logicDomain: 'mathematics' }),
   w('solve', 'solv', 'math_token', 'logic', 0.4, { logicDomain: 'mathematics' }),
+  ...LEXICON_EXPANSION_PACK,
 ];
 
 export const STARTER_ARABIC_ROOTS: ArabicRootEntry[] = [
@@ -658,9 +712,19 @@ function splitCsvLine(line: string): string[] {
   return result;
 }
 
+export interface QuarantinedCsvRow {
+  row: number;
+  word: string;
+  branch?: string;
+  reason: string;
+}
+
 export interface CsvImportResult {
   imported: WordEntry[];
   skipped: number;
+  mappedToBranch: number;
+  unmapped: number;
+  quarantined: QuarantinedCsvRow[];
   errors: string[];
 }
 
@@ -671,12 +735,24 @@ export function parseWordPoolCsv(csvText: string, existingWords: Set<string>): C
     .filter((l) => l.length > 0);
 
   if (lines.length === 0) {
-    return { imported: [], skipped: 0, errors: ['CSV input is empty.'] };
+    return {
+      imported: [],
+      skipped: 0,
+      mappedToBranch: 0,
+      unmapped: 0,
+      quarantined: [],
+      errors: ['CSV input is empty.'],
+    };
   }
 
   const firstCols = splitCsvLine(lines[0]).map((c) => c.toLowerCase());
   const hasHeader =
-    firstCols[0] === 'word' || firstCols[0] === 'token' || firstCols.includes('stem') || firstCols.includes('frequency');
+    firstCols[0] === 'word' ||
+    firstCols[0] === 'token' ||
+    firstCols.includes('stem') ||
+    firstCols.includes('frequency') ||
+    firstCols.includes('word_branch') ||
+    firstCols.includes('branch');
 
   const headerMap: Record<string, number> = {};
   if (hasHeader) {
@@ -688,6 +764,9 @@ export function parseWordPoolCsv(csvText: string, existingWords: Set<string>): C
   const startIdx = hasHeader ? 1 : 0;
   const imported: WordEntry[] = [];
   let skipped = 0;
+  let mappedToBranch = 0;
+  let unmapped = 0;
+  const quarantined: QuarantinedCsvRow[] = [];
   const errors: string[] = [];
   const seen = new Set(existingWords);
 
@@ -726,6 +805,9 @@ export function parseWordPoolCsv(csvText: string, existingWords: Set<string>): C
     let rawPos = '';
     let rawClass = '';
     let rawPolarity = '';
+    let rawBranch = '';
+    let rawSense = '';
+    let rawSenseNote = '';
 
     if (hasHeader) {
       rawWord = cols[headerMap['word'] ?? headerMap['token'] ?? 0] ?? '';
@@ -737,6 +819,15 @@ export function parseWordPoolCsv(csvText: string, existingWords: Set<string>): C
       rawPos = cols[headerMap['pos'] ?? -1] ?? '';
       rawClass = cols[headerMap['semantic_class'] ?? headerMap['class'] ?? -1] ?? '';
       rawPolarity = cols[headerMap['polarity'] ?? -1] ?? '';
+      rawBranch = cols[headerMap['word_branch'] ?? headerMap['branch'] ?? -1] ?? '';
+      rawSense =
+        cols[
+          headerMap['sense'] ??
+            headerMap['sense_label'] ??
+            headerMap['sense_id'] ??
+            -1
+        ] ?? '';
+      rawSenseNote = cols[headerMap['sense_note'] ?? headerMap['note'] ?? -1] ?? '';
     } else {
       rawWord = cols[0] ?? '';
       if (cols.length === 2) {
@@ -773,32 +864,80 @@ export function parseWordPoolCsv(csvText: string, existingWords: Set<string>): C
       ? (rawPos.toLowerCase() as PartOfSpeech)
       : inferPosFromWord(cleanWord, cleanStem);
 
-    if (seen.has(`${cleanWord}:${pos}`)) {
+    const cleanBranch = rawBranch.trim().toLowerCase();
+    const cleanSenseLabel = rawSense.trim();
+    const cleanSenseId = cleanSenseLabel
+      ? cleanSenseLabel.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '')
+      : undefined;
+
+    if (cleanBranch) {
+      const branchMeta = WORD_SUBTREE_META[cleanBranch];
+      if (!branchMeta) {
+        quarantined.push({
+          row: i + 1,
+          word: cleanWord,
+          branch: cleanBranch,
+          reason: `Unknown word_branch "${cleanBranch}" (not registered in WORD_SUBTREE_META).`,
+        });
+        continue;
+      }
+    }
+
+    // Multi-sense rows with a distinct valid branch or sense label coexist cleanly.
+    const dedupKey =
+      cleanSenseId || cleanBranch
+        ? `${cleanWord}:${pos}:${cleanSenseId || cleanBranch}`
+        : `${cleanWord}:${pos}`;
+    if (seen.has(dedupKey)) {
       skipped++;
       continue;
     }
-    seen.add(`${cleanWord}:${pos}`);
+    seen.add(dedupKey);
 
     const semanticClass: SemanticClass = validClasses.has(rawClass.toLowerCase() as SemanticClass)
       ? (rawClass.toLowerCase() as SemanticClass)
       : inferSemanticClass(cleanWord);
 
     const rawDomain = hasHeader ? (cols[headerMap['logic_domain'] ?? headerMap['domain'] ?? -1] ?? '').toLowerCase() : '';
+    const branchMeta = cleanBranch ? WORD_SUBTREE_META[cleanBranch] : undefined;
+    const explicitDomain = normalizeLogicDomain(rawDomain);
+
+    if (branchMeta && explicitDomain && explicitDomain !== branchMeta.stem) {
+      quarantined.push({
+        row: i + 1,
+        word: cleanWord,
+        branch: cleanBranch,
+        reason: `Branch "${cleanBranch}" belongs to stem "${branchMeta.stem}", not "${explicitDomain}".`,
+      });
+      seen.delete(dedupKey);
+      continue;
+    }
+
     const logicDomain: LogicDomain =
-      normalizeLogicDomain(rawDomain) ?? inferLogicDomain(cleanWord, semanticClass);
+      branchMeta?.stem ?? explicitDomain ?? inferLogicDomain(cleanWord, semanticClass);
 
     let polarity = inferPolarity(cleanWord);
     if (rawPolarity !== '' && !Number.isNaN(Number(rawPolarity))) {
       polarity = Math.max(-1, Math.min(1, Number(rawPolarity)));
     }
 
+    if (branchMeta) {
+      mappedToBranch += 1;
+    } else {
+      unmapped += 1;
+    }
+
     const entry: WordEntry = {
-      id: `csv_${cleanWord}_${pos}_${i}`,
+      id: `csv_${cleanWord}_${pos}${cleanSenseId ? `_${cleanSenseId}` : ''}_${i}`,
       word: cleanWord,
       stem: cleanStem,
       pos,
       semanticClass,
       logicDomain,
+      wordBranch: branchMeta?.path,
+      senseId: cleanSenseId,
+      senseLabel: cleanSenseLabel || undefined,
+      senseNote: rawSenseNote.trim() || undefined,
       polarity,
       animacy: pos === 'noun' ? inferAnimacy(cleanWord, semanticClass) : undefined,
       countability: pos === 'noun' ? inferCountability(cleanWord) : undefined,
@@ -816,8 +955,12 @@ export function parseWordPoolCsv(csvText: string, existingWords: Set<string>): C
   }
 
   if (imported.length === 0 && errors.length === 0) {
-    errors.push('No new valid words found in CSV (duplicates or unrecognized rows were skipped).');
+    if (quarantined.length > 0) {
+      errors.push(`${quarantined.length} row(s) quarantined due to invalid or mismatched word_branch.`);
+    } else {
+      errors.push('No new valid words found in CSV (duplicates or unrecognized rows were skipped).');
+    }
   }
 
-  return { imported, skipped, errors };
+  return { imported, skipped, mappedToBranch, unmapped, quarantined, errors };
 }

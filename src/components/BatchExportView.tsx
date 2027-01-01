@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Check, Copy, Download, Play } from 'lucide-react';
 import { formatSamplesAsJsonl, generateSyntheticBatch } from '../engine/babelGenerator';
+import { computeBatchDiversityMetrics } from '../engine/factLedger';
 import { LOGIC_TREE, LOGIC_TREE_ORDER } from '../engine/logicTree';
 import { ATMOSPHERE_BIASES } from '../engine/rules';
 import { RULE_FAMILY_LABELS } from './ExplorerView';
@@ -47,6 +48,7 @@ export function BatchExportView({
   }, [pool, arabicRoots, atmosphere, logicFocus, activeRules, batchSize, baseSeed]);
 
   const jsonlOutput = formatSamplesAsJsonl(samples);
+  const metrics = computeBatchDiversityMetrics(samples);
 
   const handleGenerate = (e: React.FormEvent) => {
     e.preventDefault();
@@ -201,10 +203,69 @@ export function BatchExportView({
         </div>
       </form>
 
+      {/* Honest Batch Diversity & Grounding Audit */}
+      <section aria-label="Batch diversity metrics" className="border border-[#262A32] bg-[#14171B] p-5 space-y-4">
+        <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#22262E] pb-3">
+          <h2 className="font-serif text-base font-medium text-[#ECE8DF]">
+            Dataset Diversity & Grounding Audit
+          </h2>
+          <span className="font-mono text-[11px] text-[#8C877E] tabular-nums">
+            {metrics.uniqueDomains}/{metrics.totalDomains} stems covered
+          </span>
+        </div>
+
+        <dl className="grid grid-cols-2 gap-4 sm:grid-cols-5">
+          <div>
+            <dt className="text-[11px] text-[#9A958C]">Unique Skeletons</dt>
+            <dd className="mt-0.5 font-mono text-base text-[#ECE8DF] tabular-nums">
+              {metrics.uniqueSkeletons}
+            </dd>
+          </div>
+          <div>
+            <dt className="text-[11px] text-[#9A958C]">Duplicate Triples</dt>
+            <dd
+              className={`mt-0.5 font-mono text-base tabular-nums ${
+                metrics.duplicateTripleRatePercent > 25 ? 'text-[#D67C6C]' : 'text-[#C29B61]'
+              }`}
+            >
+              {metrics.duplicateTripleRatePercent}%
+            </dd>
+          </div>
+          <div>
+            <dt className="text-[11px] text-[#9A958C]">Law / AST Verified</dt>
+            <dd className="mt-0.5 font-mono text-base text-[#6BA37A] tabular-nums">
+              {metrics.derivedRatioPercent}%
+            </dd>
+          </div>
+          <div>
+            <dt className="text-[11px] text-[#9A958C]">Cross-Branch</dt>
+            <dd className="mt-0.5 font-mono text-base text-[#7AA2C7] tabular-nums">
+              {metrics.crossBranchRatePercent}%
+            </dd>
+          </div>
+          <div>
+            <dt className="text-[11px] text-[#9A958C]">Counterfactuals</dt>
+            <dd className="mt-0.5 font-mono text-base text-[#ECE8DF] tabular-nums">
+              {metrics.taskTypeCounts.counterfactual}
+            </dd>
+          </div>
+        </dl>
+
+        <div className="flex flex-wrap gap-x-4 gap-y-1 border-t border-[#22262E] pt-3 font-mono text-[11px] text-[#9A958C] tabular-nums">
+          <span>prose: {metrics.taskTypeCounts.prose}</span>
+          <span>law_derivation: {metrics.taskTypeCounts.law_derivation}</span>
+          <span>counterfactual: {metrics.taskTypeCounts.counterfactual}</span>
+          <span>ast_derivation: {metrics.taskTypeCounts.ast_derivation}</span>
+          {metrics.taskTypeCounts.metaphor > 0 && <span>metaphor: {metrics.taskTypeCounts.metaphor}</span>}
+          {metrics.taskTypeCounts.sarcasm > 0 && <span>sarcasm: {metrics.taskTypeCounts.sarcasm}</span>}
+          {metrics.taskTypeCounts.arabic_root > 0 && <span>arabic_root: {metrics.taskTypeCounts.arabic_root}</span>}
+        </div>
+      </section>
+
       {/* Output Preview & Export Actions */}
       <div className="grid gap-6 lg:grid-cols-12 items-start">
-        <section aria-label="Generated sample records" className="lg:col-span-7 border border-[#262A32] bg-[#14171B] p-6">
-          <div className="flex items-baseline justify-between border-b border-[#262A32] pb-3">
+        <section aria-label="Generated sample records" className="min-w-0 lg:col-span-7 border border-[#262A32] bg-[#14171B] p-6">
+          <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#262A32] pb-3">
             <h2 className="font-serif text-lg font-medium text-[#ECE8DF]">
               Generated Samples
             </h2>
@@ -221,15 +282,15 @@ export function BatchExportView({
                     <span className="font-mono tabular-nums mr-2">
                       {String(idx + 1).padStart(2, '0')}
                     </span>
-                    {RULE_FAMILY_LABELS[s.rule_family]} · [{s.modality.toUpperCase()}]
+                    {s.task_type ? s.task_type.replace('_', ' ') : RULE_FAMILY_LABELS[s.rule_family]} · [{s.modality.toUpperCase()}]
                   </span>
                   <span className="font-mono text-[11px] text-[#9A958C] tabular-nums">
                     {s.coordinate_address}
                   </span>
                 </div>
-                <p className="text-xs text-[#9A958C]">{s.prompt}</p>
-                <p className="font-serif text-sm text-[#ECE8DF]">{s.completion}</p>
-                <p className="font-mono text-[11px] text-[#7AA2C7] leading-relaxed">
+                <p className="text-xs text-[#9A958C] break-words">{s.prompt}</p>
+                <p className="font-serif text-sm text-[#ECE8DF] break-words">{s.completion}</p>
+                <p className="font-mono text-[11px] text-[#7AA2C7] leading-relaxed break-words">
                   {s.reasoning_trace}
                 </p>
               </div>
@@ -237,9 +298,9 @@ export function BatchExportView({
           </div>
         </section>
 
-        <section aria-label="JSONL export preview" className="lg:col-span-5 border border-[#262A32] bg-[#14171B] p-6 space-y-4">
-          <div className="flex items-center justify-between gap-2 border-b border-[#262A32] pb-3">
-            <h2 className="font-serif text-lg font-medium text-[#ECE8DF]">
+        <section aria-label="JSONL export preview" className="min-w-0 lg:col-span-5 border border-[#262A32] bg-[#14171B] p-6 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#262A32] pb-3">
+            <h2 className="font-serif text-lg font-medium text-[#ECE8DF] whitespace-nowrap">
               JSONL Payload
             </h2>
             <div className="flex items-center gap-2">
@@ -271,7 +332,7 @@ export function BatchExportView({
             </div>
           </div>
 
-          <pre className="max-h-[540px] overflow-auto border border-[#262A32] bg-[#0F1114] p-3.5 font-mono text-[11px] leading-relaxed text-[#D6D1C7]">
+          <pre className="w-full max-w-full max-h-[540px] overflow-auto border border-[#262A32] bg-[#0F1114] p-3.5 font-mono text-[11px] leading-relaxed text-[#D6D1C7]">
             {jsonlOutput}
           </pre>
         </section>

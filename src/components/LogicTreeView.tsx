@@ -17,6 +17,7 @@ import {
   groupWordsBySubTree,
   isPilotStem,
 } from '../engine/wordTree';
+import { UnknownEntityLab } from './UnknownEntityLab';
 import type {
   LogicDomain,
   LogicDomainFocus,
@@ -336,7 +337,7 @@ export function LogicTreeView({
                   {br.contestedBranches && (
                     <div className="border-t border-[#22262E] pt-2.5 space-y-2">
                       <p className="font-mono text-[10px] uppercase tracking-wider text-[#E0A96D]">
-                        origin-of-manifold · Preserved Contested Branches
+                        {br.label.replace(/\s*\[.*\]$/, '')} · Preserved Contested Branches
                       </p>
                       {br.contestedBranches.map((cb) => (
                         <div key={cb.id} className="border border-[#22262E] bg-[#14171B] p-2.5 space-y-1">
@@ -615,6 +616,8 @@ export function LogicTreeView({
           </div>
         </section>
       </div>
+
+      <UnknownEntityLab />
     </div>
   );
 }

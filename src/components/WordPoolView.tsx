@@ -1,7 +1,8 @@
 import { useRef, useState } from 'react';
 import { Plus, Trash2, Upload } from 'lucide-react';
-import { parseWordPoolCsv } from '../engine/lexicon';
+import { parseWordPoolCsv, type QuarantinedCsvRow } from '../engine/lexicon';
 import { inferLogicDomain, LOGIC_TREE, LOGIC_TREE_ORDER } from '../engine/logicTree';
+import { WORD_SUBTREE_META } from '../engine/wordTree';
 import type {
   ArabicRootEntry,
   LogicDomain,
@@ -42,14 +43,13 @@ const CLASS_OPTIONS: SemanticClass[] = [
   'sports',
 ];
 
-const SAMPLE_CSV = `word,frequency,stem
-astrolabe,210,astrolab
-chronometer,180,chronomet
-tessellate,145,tessell
-verifies,890,verifi
-luminance,340,lumin
-labyrinth,610,labyrinth
-orchestrates,430,orchestr`;
+const SAMPLE_CSV = `word,frequency,stem,word_branch,sense_label
+planetarium,210,planetari,artifact/space,Star Hall
+wave,480,wave,physics/force-quantity,Periodic Wave
+wave,480,wave,physics/landscape/force,Ocean Wave
+tessellate,145,tessell,,
+luminance,340,lumin,physics/force-quantity,Radiant Luminance
+quibble,90,quibbl,language/unknown-wall,Unregistered Wall`;
 
 export function WordPoolView({
   pool,
@@ -70,6 +70,8 @@ export function WordPoolView({
   const [newPos, setNewPos] = useState<PartOfSpeech>('noun');
   const [newClass, setNewClass] = useState<SemanticClass>('artifact');
   const [newLogicDomain, setNewLogicDomain] = useState<LogicDomain>('physics');
+  const [newWordBranch, setNewWordBranch] = useState<string>('');
+  const [newSenseLabel, setNewSenseLabel] = useState<string>('');
   const [newPolarity, setNewPolarity] = useState<number>(0.2);
   const [formError, setFormError] = useState('');
   const [formNotice, setFormNotice] = useState('');
@@ -78,12 +80,21 @@ export function WordPoolView({
   const [csvText, setCsvText] = useState('');
   const [csvStatus, setCsvStatus] = useState<string>('');
   const [csvError, setCsvError] = useState<string>('');
+  const [csvQuarantined, setCsvQuarantined] = useState<QuarantinedCsvRow[]>([]);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const branchesForSelectedStem = Object.values(WORD_SUBTREE_META).filter(
+    (b) => b.stem === newLogicDomain
+  );
 
   const filteredPool = pool.filter((entry) => {
     const q = search.trim().toLowerCase();
     const matchesSearch =
-      !q || entry.word.toLowerCase().includes(q) || entry.stem.toLowerCase().includes(q);
+      !q ||
+      entry.word.toLowerCase().includes(q) ||
+      entry.stem.toLowerCase().includes(q) ||
+      (entry.wordBranch?.toLowerCase().includes(q) ?? false) ||
+      (entry.senseLabel?.toLowerCase().includes(q) ?? false);
     const matchesPos = posFilter === 'all' || entry.pos === posFilter;
     const matchesClass = classFilter === 'all' || entry.semanticClass === classFilter;
     const dom = entry.logicDomain ?? inferLogicDomain(entry.word, entry.semanticClass);
@@ -92,6 +103,12 @@ export function WordPoolView({
   });
 
   const customCount = pool.filter((w) => w.isCustom).length;
+  const wordCounts = new Map<string, number>();
+  for (const entry of pool) {
+    const k = `${entry.word.toLowerCase()}:${entry.pos}`;
+    wordCounts.set(k, (wordCounts.get(k) ?? 0) + 1);
+  }
+  const polysemousCount = Array.from(wordCounts.values()).filter((n) => n > 1).length;
 
   const handleAddSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -102,11 +119,28 @@ export function WordPoolView({
       return;
     }
 
-    const exists = pool.some(
-      (w) => w.word.toLowerCase() === cleanWord && w.pos === newPos
-    );
+    const cleanSenseLabel = newSenseLabel.trim();
+    const cleanSenseId = cleanSenseLabel
+      ? cleanSenseLabel.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '')
+      : undefined;
+    const validBranch = newWordBranch && WORD_SUBTREE_META[newWordBranch] ? newWordBranch : undefined;
+
+    const exists = pool.some((w) => {
+      if (w.word.toLowerCase() !== cleanWord || w.pos !== newPos) return false;
+      if (cleanSenseId || validBranch) {
+        return (
+          (cleanSenseId && w.senseId === cleanSenseId) ||
+          (validBranch && w.wordBranch === validBranch)
+        );
+      }
+      return true;
+    });
     if (exists) {
-      setFormError(`"${cleanWord}" (${newPos}) is already in the Word Pool.`);
+      setFormError(
+        cleanSenseLabel || validBranch
+          ? `"${cleanWord}" already exists in that branch or sense.`
+          : `"${cleanWord}" (${newPos}) is already in the Word Pool. Pick a distinct branch or sense label to add another meaning.`
+      );
       setFormNotice('');
       return;
     }
@@ -115,12 +149,15 @@ export function WordPoolView({
       newStem.trim().toLowerCase().replace(/[^a-z'-]/g, '') || cleanWord;
 
     const entry: WordEntry = {
-      id: `custom_${cleanWord}_${newPos}_${Date.now()}`,
+      id: `custom_${cleanWord}_${newPos}${cleanSenseId ? `_${cleanSenseId}` : ''}_${Date.now()}`,
       word: cleanWord,
       stem: cleanStem,
       pos: newPos,
       semanticClass: newClass,
       logicDomain: newLogicDomain,
+      wordBranch: validBranch,
+      senseId: cleanSenseId,
+      senseLabel: cleanSenseLabel || undefined,
       polarity: Math.max(-1, Math.min(1, Number(newPolarity))),
       frequency: 250,
       isCustom: true,
@@ -132,23 +169,39 @@ export function WordPoolView({
     onAddWord(entry);
     setNewWord('');
     setNewStem('');
+    setNewSenseLabel('');
     setFormError('');
-    setFormNotice(`Added "${cleanWord}" (${newPos} / ${LOGIC_TREE[newLogicDomain].shortLabel}) to active generation pool.`);
+    setFormNotice(
+      `Added "${cleanWord}" (${newPos} / ${validBranch ?? LOGIC_TREE[newLogicDomain].shortLabel}${cleanSenseLabel ? ` · ${cleanSenseLabel}` : ''}).`
+    );
   };
 
   const processCsv = (raw: string) => {
     setCsvError('');
     setCsvStatus('');
-    const existingSet = new Set(pool.map((w) => `${w.word.toLowerCase()}:${w.pos}`));
+    setCsvQuarantined([]);
+    const existingSet = new Set<string>();
+    for (const w of pool) {
+      const lw = w.word.toLowerCase();
+      existingSet.add(`${lw}:${w.pos}`);
+      if (w.senseId) existingSet.add(`${lw}:${w.pos}:${w.senseId}`);
+      if (w.wordBranch) existingSet.add(`${lw}:${w.pos}:${w.wordBranch}`);
+    }
     const result = parseWordPoolCsv(raw, existingSet);
+    setCsvQuarantined(result.quarantined);
     if (result.imported.length === 0) {
       setCsvError(result.errors[0] ?? 'No new valid rows imported.');
       return;
     }
     onImportWords(result.imported);
-    setCsvStatus(
-      `Imported ${result.imported.length} new word${result.imported.length === 1 ? '' : 's'} (${result.skipped} skipped as duplicates or invalid).`
-    );
+    const parts = [
+      `Imported ${result.imported.length}`,
+      `${result.mappedToBranch} mapped to wall`,
+    ];
+    if (result.unmapped > 0) parts.push(`${result.unmapped} legacy unmapped`);
+    if (result.skipped > 0) parts.push(`${result.skipped} skipped`);
+    if (result.quarantined.length > 0) parts.push(`${result.quarantined.length} quarantined`);
+    setCsvStatus(`${parts.join(' · ')}.`);
     setCsvText('');
   };
 
@@ -167,12 +220,14 @@ export function WordPoolView({
           <h1 className="font-serif text-2xl font-semibold text-[#ECE8DF]">
             Word Pool & Lexicon Manager
           </h1>
-          <p className="mt-1 text-sm text-[#9A958C]">
-            <span className="font-mono tabular-nums text-[#ECE8DF]">{pool.length}</span> indexed English tokens
-            <span className="mx-2 text-[#454A54]" aria-hidden="true">·</span>
-            <span className="font-mono tabular-nums text-[#C29B61]">{customCount}</span> custom / CSV imported
-            <span className="mx-2 text-[#454A54]" aria-hidden="true">·</span>
-            <span className="font-mono tabular-nums text-[#ECE8DF]">{arabicRoots.length}</span> Arabic tri-consonantal roots
+          <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm text-[#9A958C]">
+            <span className="whitespace-nowrap"><span className="font-mono tabular-nums text-[#ECE8DF]">{pool.length}</span> indexed English tokens</span>
+            <span className="text-[#454A54]" aria-hidden="true">·</span>
+            <span className="whitespace-nowrap"><span className="font-mono tabular-nums text-[#C29B61]">{polysemousCount}</span> multi-sense words</span>
+            <span className="text-[#454A54]" aria-hidden="true">·</span>
+            <span className="whitespace-nowrap"><span className="font-mono tabular-nums text-[#C29B61]">{customCount}</span> custom / CSV</span>
+            <span className="text-[#454A54]" aria-hidden="true">·</span>
+            <span className="whitespace-nowrap"><span className="font-mono tabular-nums text-[#ECE8DF]">{arabicRoots.length}</span> Arabic roots</span>
           </p>
         </div>
 
@@ -251,7 +306,13 @@ export function WordPoolView({
                 <select
                   id="add-logic-stem"
                   value={newLogicDomain}
-                  onChange={(e) => setNewLogicDomain(e.target.value as LogicDomain)}
+                  onChange={(e) => {
+                    const next = e.target.value as LogicDomain;
+                    setNewLogicDomain(next);
+                    if (newWordBranch && WORD_SUBTREE_META[newWordBranch]?.stem !== next) {
+                      setNewWordBranch('');
+                    }
+                  }}
                   className="mt-1 w-full border border-[#2C313A] bg-[#0F1114] px-2.5 py-2 text-xs text-[#ECE8DF] focus:border-[#C29B61] focus:outline-none"
                 >
                   {LOGIC_TREE_ORDER.map((stemId) => (
@@ -295,6 +356,40 @@ export function WordPoolView({
               </div>
             </div>
 
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div>
+                <label htmlFor="add-word-branch" className="block text-xs font-medium text-[#9A958C]">
+                  Logic Tree Wall (optional)
+                </label>
+                <select
+                  id="add-word-branch"
+                  value={newWordBranch}
+                  onChange={(e) => setNewWordBranch(e.target.value)}
+                  className="mt-1 w-full border border-[#2C313A] bg-[#0F1114] px-2.5 py-2 font-mono text-xs text-[#ECE8DF] focus:border-[#C29B61] focus:outline-none"
+                >
+                  <option value="">Stem root only</option>
+                  {branchesForSelectedStem.map((b) => (
+                    <option key={b.path} value={b.path}>
+                      {b.path} — {b.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label htmlFor="add-sense-label" className="block text-xs font-medium text-[#9A958C]">
+                  Sense Label (for polysemy)
+                </label>
+                <input
+                  id="add-sense-label"
+                  type="text"
+                  value={newSenseLabel}
+                  onChange={(e) => setNewSenseLabel(e.target.value)}
+                  placeholder="e.g. Electric Current"
+                  className="mt-1 w-full border border-[#2C313A] bg-[#0F1114] px-3 py-2 text-xs text-[#ECE8DF] placeholder:text-[#5B5852] focus:border-[#C29B61] focus:outline-none"
+                />
+              </div>
+            </div>
+
             <div className="flex items-center justify-between gap-4">
               <button
                 type="submit"
@@ -325,7 +420,7 @@ export function WordPoolView({
                 CSV Word List Import
               </h2>
               <p className="mt-1 text-xs text-[#9A958C]">
-                Supports <span className="font-mono text-[#D6D1C7]">word,stem</span> or <span className="font-mono text-[#D6D1C7]">word,frequency,stem</span> (e.g. Maximax67/English-Valid-Words).
+                Validates optional <span className="font-mono text-[#D6D1C7]">word_branch,sense_label</span> against the Logic Tree and quarantines unknown walls.
               </p>
             </div>
             <button
@@ -347,7 +442,7 @@ export function WordPoolView({
                 rows={4}
                 value={csvText}
                 onChange={(e) => setCsvText(e.target.value)}
-                placeholder={'word,frequency,stem\nastrolabe,210,astrolab\nchronometer,180,chronomet'}
+                placeholder={'word,frequency,stem,word_branch,sense_label\nplanetarium,210,planetari,artifact/space,Star Hall\nwave,480,wave,physics/force-quantity,Periodic Wave'}
                 className="w-full border border-[#2C313A] bg-[#0F1114] px-3 py-2 font-mono text-xs text-[#ECE8DF] placeholder:text-[#5B5852] focus:border-[#C29B61] focus:outline-none"
               />
             </div>
@@ -385,6 +480,26 @@ export function WordPoolView({
                 </p>
               )}
             </div>
+
+            {csvQuarantined.length > 0 && (
+              <div className="border-t border-[#262A32] pt-3">
+                <p className="text-[11px] font-medium uppercase tracking-wider text-[#E07A68]">
+                  Quarantined rows ({csvQuarantined.length})
+                </p>
+                <ul className="mt-1.5 space-y-1 text-xs text-[#B5AFA4]">
+                  {csvQuarantined.slice(0, 6).map((q) => (
+                    <li key={`${q.row}-${q.word}`} className="font-mono text-[11px] break-words">
+                      <span className="text-[#ECE8DF]">Row {q.row} ({q.word}):</span> {q.reason}
+                    </li>
+                  ))}
+                  {csvQuarantined.length > 6 && (
+                    <li className="text-[11px] text-[#9A958C]">
+                      + {csvQuarantined.length - 6} more quarantined rows
+                    </li>
+                  )}
+                </ul>
+              </div>
+            )}
           </div>
         </section>
       </div>
@@ -474,9 +589,9 @@ export function WordPoolView({
                 <th className="py-2 pr-4 font-medium">Morph Stem</th>
                 <th className="py-2 pr-4 font-medium">POS</th>
                 <th className="py-2 pr-4 font-medium">Logic Stem</th>
-                <th className="py-2 pr-4 font-medium">Semantic Class</th>
+                <th className="py-2 pr-4 font-medium">Branch / Sense</th>
                 <th className="py-2 pr-4 font-medium text-right">Polarity</th>
-                <th className="py-2 pr-4 font-medium text-right">Frequency</th>
+                <th className="py-2 pr-4 font-medium text-right">Freq</th>
                 <th className="py-2 font-medium text-right">Origin</th>
               </tr>
             </thead>
@@ -491,7 +606,24 @@ export function WordPoolView({
                     <td className="py-2.5 pr-4 font-mono text-[#9A958C]">{entry.stem}</td>
                     <td className="py-2.5 pr-4 font-mono text-[#D6D1C7]">{entry.pos}</td>
                     <td className="py-2.5 pr-4 font-mono text-[#C29B61]">{LOGIC_TREE[dom].shortLabel}</td>
-                    <td className="py-2.5 pr-4 font-mono text-[#7AA2C7]">{entry.semanticClass}</td>
+                    <td className="py-2.5 pr-4">
+                      {entry.wordBranch ? (
+                        <div className="min-w-0">
+                          <span className="block font-mono text-[11px] text-[#7AA2C7] break-all">
+                            {entry.wordBranch}
+                          </span>
+                          {entry.senseLabel && (
+                            <span className="block text-[11px] text-[#B5AFA4]">
+                              {entry.senseLabel}
+                            </span>
+                          )}
+                        </div>
+                      ) : (
+                        <span className="font-mono text-[11px] text-[#6E6A63]">
+                          {entry.senseLabel ?? entry.semanticClass}
+                        </span>
+                      )}
+                    </td>
                     <td className="py-2.5 pr-4 font-mono text-right tabular-nums text-[#D6D1C7]">
                       {entry.polarity > 0 ? `+${entry.polarity.toFixed(2)}` : entry.polarity.toFixed(2)}
                     </td>

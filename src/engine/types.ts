@@ -58,8 +58,17 @@ export type ModalityStamp =
   | 'hypothesis'
   | 'fiction'
   | 'metaphor'
+  | 'sarcasm'
   | 'contested'
   | 'conflict';
+
+export type EventHookTag =
+  | 'motion'
+  | 'energy_transfer'
+  | 'radiative_light'
+  | 'material_change'
+  | 'information'
+  | 'formal_order';
 
 export type EpistemicStatus =
   | 'law'
@@ -98,6 +107,76 @@ export interface ConceptFacets {
   covering?: string;
 }
 
+export type AppendageType =
+  | 'feathered_wing'
+  | 'membranous_wing'
+  | 'flipper'
+  | 'fin'
+  | 'none';
+
+export type MaterialBondType =
+  | 'covalent_network'
+  | 'ionic'
+  | 'metallic'
+  | 'molecular'
+  | 'amorphous_silica'
+  | 'polymer';
+
+export interface EntityProperties {
+  mass_kg?: number;
+  volume_m3?: number;
+  wing_area_m2?: number;
+  appendage?: AppendageType;
+  gill_present?: boolean;
+  medium_density_kg_m3?: number;
+  distance_m?: number;
+  time_s?: number;
+  bond_type?: MaterialBondType;
+  ductility_index?: number; // 0.0 (completely rigid) to 1.0 (highly ductile)
+  hardness_mohs?: number; // 1..10
+  // Phase D expanded measured properties
+  force_n?: number;
+  velocity_m_s?: number;
+  frequency_hz?: number;
+  wavelength_m?: number;
+  voltage_v?: number;
+  resistance_ohm?: number;
+  temperature_c?: number;
+  melting_point_c?: number;
+  boiling_point_c?: number;
+  ph?: number;
+  moles?: number;
+  volume_l?: number;
+}
+
+export interface DerivedLawResult {
+  lawId:
+    | 'law_density_buoyancy'
+    | 'law_wing_loading_flight'
+    | 'law_material_fracture'
+    | 'law_kinematics_speed'
+    | 'law_logic_deduction'
+    | 'law_force_acceleration'
+    | 'law_kinetic_energy'
+    | 'law_wave_speed'
+    | 'law_ohms_law'
+    | 'law_thermal_phase'
+    | 'law_solution_ph'
+    | 'law_molar_concentration'
+    | 'law_geometry_area';
+  lawName: string;
+  formula: string;
+  computationSteps: string[];
+  astVerified: boolean;
+  status: 'derived' | 'domain_exit' | 'insufficient_input' | 'contextual';
+  outputs: Array<{
+    capability: string;
+    value: boolean | number | string;
+    summary: string;
+  }>;
+  regimeNote: string;
+}
+
 export interface ConceptNode {
   id: string;
   label: string;
@@ -106,6 +185,7 @@ export interface ConceptNode {
   partOf?: string[];
   dependsOn?: string[];
   status?: EpistemicStatus;
+  properties?: EntityProperties;
   facets?: ConceptFacets;
   licences?: Record<string, { value: boolean; condition: string }>;
   overrides?: Record<string, { value: boolean; depth: number; reason: string }>;
@@ -116,12 +196,16 @@ export interface ResolvedCapability {
   source: string;
   depth: number;
   overridden?: boolean;
+  derivedByLaw?: string;
+  formula?: string;
 }
 
 export interface ResolvedConceptProfile {
   concept: ConceptNode;
   taxonChain: string[];
   resolvedPartOf: string[];
+  resolvedProperties: EntityProperties;
+  derivedLaws: DerivedLawResult[];
   capabilities: Record<string, ResolvedCapability>;
   appliedOverrides: Array<{
     capability: string;
@@ -175,6 +259,9 @@ export interface WordEntry {
   logicDomain?: LogicDomain;
   wordBranch?: string;
   conceptId?: string;
+  senseId?: string;
+  senseLabel?: string;
+  senseNote?: string;
   polarity: number; // -1.0 (dysfunction/failure) to +1.0 (competence/praise)
   animacy?: Animacy;
   countability?: Countability;
@@ -247,6 +334,8 @@ export interface ReasoningTrace {
   subjectBranch?: string;
   objectBranch?: string;
   verbPreposition?: string;
+  eventHook?: EventHookTag;
+  hookTargetDomain?: LogicDomain;
   modality?: ModalityStamp;
   frameId?: string;
   inheritanceTrace?: string[];
@@ -276,6 +365,70 @@ export interface PruningStats {
   pruningRatioPercent: number;
 }
 
+export type FactSource =
+  | 'asserted'
+  | 'derived_law'
+  | 'ast_check'
+  | 'metaphor'
+  | 'sarcasm';
+
+export interface FactRecord {
+  id: string;
+  lineNumber: number;
+  paragraphIndex: number;
+  subject: string;
+  predicate: string;
+  object?: string;
+  value?: string | number | boolean;
+  domain: LogicDomain;
+  modality: ModalityStamp;
+  source: FactSource;
+  crossBranchTarget?: LogicDomain;
+  rawText: string;
+}
+
+export interface FactConflict {
+  kind: 'capability_contradiction' | 'duplicate_claim' | 'law_violation';
+  factId: string;
+  againstFactId?: string;
+  message: string;
+}
+
+export interface PageFactLedger {
+  facts: FactRecord[];
+  entities: string[];
+  conflicts: FactConflict[];
+  derivedCount: number;
+  assertedCount: number;
+  crossBranchCount: number;
+}
+
+export type SyntheticTaskType =
+  | 'prose'
+  | 'law_derivation'
+  | 'counterfactual'
+  | 'ast_derivation'
+  | 'metaphor'
+  | 'sarcasm'
+  | 'arabic_root';
+
+export interface BatchDiversityMetrics {
+  totalSamples: number;
+  uniqueCompletions: number;
+  uniqueSkeletons: number;
+  uniqueDomains: number;
+  totalDomains: number;
+  domainCoverage: Record<string, number>;
+  uniqueTriples: number;
+  duplicateTripleCount: number;
+  duplicateTripleRatePercent: number;
+  derivedOrVerifiedCount: number;
+  derivedRatioPercent: number;
+  crossBranchCount: number;
+  crossBranchRatePercent: number;
+  taskTypeCounts: Record<SyntheticTaskType, number>;
+}
+
 export interface BabelPage {
   coordinate: BabelCoordinate;
   addressString: string;
@@ -286,6 +439,7 @@ export interface BabelPage {
   entries: GeneratedEntry[];
   paragraphs: string[];
   pruningStats: PruningStats;
+  factLedger?: PageFactLedger;
 }
 
 export interface ReverseLookupResult {
@@ -319,6 +473,8 @@ export interface SyntheticSample {
   logic_lineage: string;
   modality: ModalityStamp;
   atmosphere: Atmosphere;
+  task_type?: SyntheticTaskType;
+  semantic_triple?: string;
 }
 
 export type CompletionFormat = 'sentence' | 'poem' | 'paragraph' | 'multi_page';

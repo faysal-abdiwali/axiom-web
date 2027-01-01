@@ -508,7 +508,12 @@ function buildAnchoredUnit(opts: SentenceBuildOptions): ComposedUnit {
       semanticPath: `[${subj.word}:${subj.animacy ?? subj.semanticClass}] --(${verbForm})--> [${obj.word}:${obj.animacy ?? obj.semanticClass}]`,
       logicDomain: unitLogicDomain,
       logicLineage: unitLogicLineage,
-      modality: ruleFamily === 'metaphor_bridge' ? 'metaphor' : 'fact',
+      modality:
+        ruleFamily === 'metaphor_bridge'
+          ? 'metaphor'
+          : ruleFamily === 'sarcasm_polarity'
+          ? 'sarcasm'
+          : 'fact',
       metaphorBridge: metaphorBridgeDesc,
       atmosphereContext: atmosphere,
       parseTree: buildEnglishParseTree(parseTokens),

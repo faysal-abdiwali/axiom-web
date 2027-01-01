@@ -524,26 +524,26 @@ export const VERB_FRAME_CONTRACTS: Record<string, VerbFrameContract> = {
   transforms: {
     verb: 'transforms',
     stem: 'mathematics',
-    summary: 'matrix / integral → transforms → manifold / equation / matrix',
+    summary: 'matrix / integral / derivative / tensor → transforms → manifold / equation / vector / tensor',
     clauses: [
       {
         subjectBranches: ['mathematics/object'],
-        excludeSubjectWords: ['manifold', 'equation'],
+        excludeSubjectWords: ['manifold', 'equation', 'vector', 'polynomial', 'root', 'power', 'node', 'scalar', 'series', 'simplex', 'geodesic'],
         objectBranches: ['mathematics/object'],
-        excludeObjectWords: ['integral'],
+        excludeObjectWords: ['integral', 'derivative', 'gradient', 'determinant'],
       },
     ],
   },
   bounds: {
     verb: 'bounds',
     stem: 'mathematics',
-    summary: 'integral / invariant / symmetry → bounds → manifold / equation',
+    summary: 'integral / invariant / symmetry → bounds → manifold / equation / polynomial / vector / series',
     clauses: [
       {
         subjectBranches: ['mathematics/object', 'mathematics/structure'],
-        excludeSubjectWords: ['manifold', 'theorem', 'equation', 'matrix'],
+        excludeSubjectWords: ['manifold', 'theorem', 'lemma', 'corollary', 'equation', 'matrix', 'vector', 'polynomial', 'derivative', 'root', 'power', 'node', 'tensor', 'scalar', 'gradient', 'determinant', 'simplex', 'geodesic', 'series', 'eigenvalue', 'identity', 'congruence', 'field'],
         objectBranches: ['mathematics/object'],
-        excludeObjectWords: ['matrix', 'integral'],
+        excludeObjectWords: ['matrix', 'integral', 'derivative', 'gradient', 'determinant', 'node'],
       },
     ],
   },
@@ -563,38 +563,38 @@ export const VERB_FRAME_CONTRACTS: Record<string, VerbFrameContract> = {
   accelerates: {
     verb: 'accelerates',
     stem: 'physics',
-    summary: 'gravity → accelerates → planet / pendulum',
+    summary: 'gravity / torque → accelerates → planet / asteroid / comet / pendulum / satellite',
     clauses: [
       {
         subjectBranches: ['physics/force-quantity'],
-        excludeSubjectWords: ['momentum', 'entropy', 'silence'],
+        excludeSubjectWords: ['momentum', 'entropy', 'silence', 'current', 'power', 'voltage', 'resistance', 'inertia', 'friction', 'velocity', 'frequency', 'wavelength'],
         objectBranches: ['physics/celestial/body', 'physics/optics-instrument'],
-        excludeObjectWords: ['prism'],
+        excludeObjectWords: ['prism', 'lens', 'mirror', 'spectrometer'],
       },
     ],
   },
   refracts: {
     verb: 'refracts',
     stem: 'physics',
-    summary: 'prism → refracts → photon',
+    summary: 'prism / lens → refracts → photon',
     clauses: [
       {
         subjectBranches: ['physics/optics-instrument'],
-        excludeSubjectWords: ['pendulum'],
+        excludeSubjectWords: ['pendulum', 'mirror', 'spectrometer'],
         objectBranches: ['physics/quantum-field'],
-        excludeObjectWords: ['electron'],
+        excludeObjectWords: ['electron', 'proton', 'neutron', 'plasma', 'field'],
       },
     ],
   },
   radiates: {
     verb: 'radiates',
     stem: 'physics',
-    summary: 'star → radiates → photon',
+    summary: 'star / quasar / pulsar → radiates → photon',
     clauses: [
       {
         subjectBranches: ['physics/celestial/star'],
         objectBranches: ['physics/quantum-field'],
-        excludeObjectWords: ['electron'],
+        excludeObjectWords: ['electron', 'proton', 'neutron', 'plasma', 'field'],
       },
     ],
   },
@@ -630,26 +630,26 @@ export const VERB_FRAME_CONTRACTS: Record<string, VerbFrameContract> = {
   dissolves: {
     verb: 'dissolves',
     stem: 'chemistry',
-    summary: 'solvent → dissolves → crystal / mineral / compound',
+    summary: 'solvent / alkali → dissolves → crystal / mineral / compound / nitrate',
     clauses: [
       {
         subjectBranches: ['chemistry/substance/agent'],
         excludeSubjectWords: ['catalyst', 'reagent'],
         objectBranches: ['chemistry/material/solid', 'chemistry/substance/compound'],
-        excludeObjectWords: ['glass', 'polymer'],
+        excludeObjectWords: ['glass', 'polymer', 'copper', 'alloy', 'quartz', 'graphite', 'iron', 'aluminum', 'ice', 'wood', 'cork'],
       },
     ],
   },
   oxidizes: {
     verb: 'oxidizes',
     stem: 'chemistry',
-    summary: 'reagent → oxidizes → molecule / compound / polymer / mineral',
+    summary: 'reagent → oxidizes → molecule / compound / polymer / mineral / copper',
     clauses: [
       {
         subjectBranches: ['chemistry/substance/agent'],
-        excludeSubjectWords: ['catalyst', 'solvent'],
+        excludeSubjectWords: ['catalyst', 'solvent', 'alkali'],
         objectBranches: ['chemistry/substance/compound', 'chemistry/material/solid'],
-        excludeObjectWords: ['glass', 'crystal'],
+        excludeObjectWords: ['glass', 'crystal', 'quartz', 'oxide', 'ice', 'wood', 'cork'],
       },
     ],
   },
@@ -669,39 +669,39 @@ export const VERB_FRAME_CONTRACTS: Record<string, VerbFrameContract> = {
   replicates: {
     verb: 'replicates',
     stem: 'biology',
-    summary: 'cell / enzyme → replicates → genome',
+    summary: 'cell / bacterium / enzyme → replicates → genome / chromosome',
     clauses: [
       {
         subjectBranches: ['biology/cell', 'biology/molecular/catalyst'],
-        excludeSubjectWords: ['neuron'],
+        excludeSubjectWords: ['neuron', 'ribosome'],
         objectBranches: ['biology/molecular/structure'],
-        excludeObjectWords: ['membrane', 'protein'],
+        excludeObjectWords: ['membrane', 'protein', 'cellulose', 'chlorophyll', 'myelin', 'collagen'],
       },
     ],
   },
   transcribes: {
     verb: 'transcribes',
     stem: 'biology',
-    summary: 'cell / enzyme → transcribes → genome',
+    summary: 'cell / bacterium / enzyme → transcribes → genome / chromosome',
     clauses: [
       {
         subjectBranches: ['biology/cell', 'biology/molecular/catalyst'],
-        excludeSubjectWords: ['neuron'],
+        excludeSubjectWords: ['neuron', 'ribosome'],
         objectBranches: ['biology/molecular/structure'],
-        excludeObjectWords: ['membrane', 'protein'],
+        excludeObjectWords: ['membrane', 'protein', 'cellulose', 'chlorophyll', 'myelin', 'collagen'],
       },
     ],
   },
   synthesizes: {
     verb: 'synthesizes',
     stem: 'biology',
-    summary: 'cell / enzyme / organism → synthesizes → protein / membrane (cell/organism → enzyme)',
+    summary: 'cell / ribosome / enzyme / organism → synthesizes → protein / membrane / cellulose',
     clauses: [
       {
         subjectBranches: ['biology/cell', 'biology/molecular/catalyst', 'biology/general'],
         excludeSubjectWords: ['neuron'],
         objectBranches: ['biology/molecular/structure'],
-        excludeObjectWords: ['genome'],
+        excludeObjectWords: ['genome', 'chromosome'],
       },
       {
         subjectBranches: ['biology/cell', 'biology/general'],
@@ -718,6 +718,7 @@ export const VERB_FRAME_CONTRACTS: Record<string, VerbFrameContract> = {
       {
         subjectBranches: ['biology/cell', 'biology/general', 'biology/animal'],
         objectBranches: ['biology/molecular/fuel'],
+        excludeObjectWords: ['dopamine'],
       },
     ],
   },
@@ -728,11 +729,12 @@ export const VERB_FRAME_CONTRACTS: Record<string, VerbFrameContract> = {
     clauses: [
       {
         subjectBranches: ['physics/landscape/force'],
-        excludeSubjectWords: ['glacier'],
+        excludeSubjectWords: ['glacier', 'magma'],
         objectBranches: ['biology/botanical'],
       },
       {
         subjectBranches: ['biology/molecular/fuel'],
+        excludeSubjectWords: ['dopamine'],
         objectBranches: ['biology/cell', 'biology/general', 'biology/botanical'],
       },
     ],
@@ -753,14 +755,28 @@ export const VERB_FRAME_CONTRACTS: Record<string, VerbFrameContract> = {
   swims: {
     verb: 'swims',
     stem: 'biology',
-    summary: 'penguin / fish → swims through → river / harbor',
+    summary: 'penguin / fish / whale / salmon → swims through → river / harbor',
     preposition: 'through',
     clauses: [
       {
         subjectBranches: ['biology/animal/bird/flightless', 'biology/animal/aquatic'],
+        excludeSubjectWords: ['ostrich'],
         objectBranches: ['physics/landscape/space', 'physics/landscape/force'],
         excludeObjectWords: ['horizon', 'glacier', 'monsoon'],
         preposition: 'through',
+      },
+    ],
+  },
+  breathes: {
+    verb: 'breathes',
+    stem: 'biology',
+    summary: 'living organism / human agent → breathes → ambient silence (metaphoric / quiet observation slot)',
+    clauses: [
+      {
+        subjectBranches: ['biology/animal', 'mind/agent', 'society/actor', 'language/agent', 'physics/observer', 'artifact/agent'],
+        excludeSubjectWords: ['council'],
+        objectBranches: ['physics/force-quantity'],
+        excludeObjectWords: ['gravity', 'momentum', 'entropy', 'wavelength', 'frequency', 'acceleration'],
       },
     ],
   },
@@ -842,6 +858,28 @@ export const VERB_FRAME_CONTRACTS: Record<string, VerbFrameContract> = {
       },
     ],
   },
+  observes: {
+    verb: 'observes',
+    stem: 'mind',
+    summary: 'human observer / agent → observes → celestial body / phenomenon / evidence / artifact',
+    clauses: [
+      {
+        subjectBranches: ['mind/agent', 'society/actor', 'language/agent', 'physics/observer', 'artifact/agent'],
+        excludeSubjectWords: ['council', 'goalkeeper'],
+        objectBranches: [
+          'physics/celestial',
+          'physics/landscape',
+          'physics/matter-field',
+          'biology/animal',
+          'biology/botanical',
+          'mind/representation',
+          'artifact/record',
+          'artifact/instrument',
+        ],
+        excludeObjectWords: ['habit'],
+      },
+    ],
+  },
 
   // Society contracts
   governs: {
@@ -860,50 +898,50 @@ export const VERB_FRAME_CONTRACTS: Record<string, VerbFrameContract> = {
   preserves: {
     verb: 'preserves',
     stem: 'society',
-    summary: 'archivist / librarian / archive / library → preserves → tradition / contract / manuscript / chronicle',
+    summary: 'archivist / librarian / curator / archive / library → preserves → tradition / manuscript / chronicle',
     clauses: [
       {
         subjectBranches: ['society/actor', 'society/institution'],
-        excludeSubjectWords: ['goalkeeper', 'cartographer'],
+        excludeSubjectWords: ['goalkeeper', 'cartographer', 'mediator'],
         objectBranches: ['society/norm', 'society/artifact', 'artifact/record'],
-        excludeObjectWords: ['spreadsheet', 'scoreboard'],
+        excludeObjectWords: ['spreadsheet', 'scoreboard', 'cell'],
       },
     ],
   },
   catalogs: {
     verb: 'catalogs',
     stem: 'society',
-    summary: 'archivist / librarian / database → catalogs → manuscript / ledger / chronicle / instrument',
+    summary: 'archivist / librarian / curator / database → catalogs → manuscript / ledger / codex / instrument',
     clauses: [
       {
         subjectBranches: ['society/actor', 'artifact/software'],
-        excludeSubjectWords: ['goalkeeper', 'cartographer', 'council', 'kernel', 'pipeline', 'schema'],
+        excludeSubjectWords: ['goalkeeper', 'cartographer', 'council', 'mediator', 'kernel', 'pipeline', 'schema', 'runtime', 'debugger', 'tokenizer', 'validator', 'node', 'bandwidth', 'telemetry'],
         objectBranches: ['artifact/record', 'artifact/instrument', 'society/artifact'],
-        excludeObjectWords: ['spreadsheet', 'scoreboard'],
+        excludeObjectWords: ['spreadsheet', 'scoreboard', 'cell'],
       },
     ],
   },
   maps: {
     verb: 'maps',
     stem: 'society',
-    summary: 'cartographer / compass / astrolabe → maps → harbor / river / glacier / horizon / corridor',
+    summary: 'cartographer / compass / astrolabe / sextant → maps → harbor / river / estuary / delta / corridor',
     clauses: [
       {
         subjectBranches: ['society/actor', 'artifact/instrument'],
-        excludeSubjectWords: ['goalkeeper', 'council', 'archivist', 'librarian', 'lantern'],
+        excludeSubjectWords: ['goalkeeper', 'council', 'archivist', 'librarian', 'curator', 'chronicler', 'mediator', 'lantern', 'caliper', 'chronometer'],
         objectBranches: ['physics/landscape', 'artifact/space'],
-        excludeObjectWords: ['monsoon', 'granite'],
+        excludeObjectWords: ['monsoon', 'granite', 'basalt'],
       },
     ],
   },
   records: {
     verb: 'records',
     stem: 'society',
-    summary: 'archivist / librarian / chronicle / ledger → records → tradition / contract / deadline / evidence',
+    summary: 'archivist / librarian / chronicler / chronicle / ledger → records → tradition / contract / deadline / evidence',
     clauses: [
       {
         subjectBranches: ['society/actor', 'society/artifact', 'artifact/record'],
-        excludeSubjectWords: ['goalkeeper', 'council', 'scoreboard', 'manuscript'],
+        excludeSubjectWords: ['goalkeeper', 'council', 'mediator', 'scoreboard', 'cell', 'manuscript', 'codex', 'folio'],
         objectBranches: ['society/norm', 'society/event', 'mind/representation'],
         excludeObjectWords: ['habit', 'sprint'],
       },
@@ -1065,9 +1103,102 @@ export const VERB_FRAME_CONTRACTS: Record<string, VerbFrameContract> = {
     clauses: [
       {
         subjectBranches: ['language/agent', 'society/actor', 'language/system'],
-        excludeSubjectWords: ['goalkeeper', 'cartographer', 'council', 'syntax'],
+        excludeSubjectWords: ['goalkeeper', 'cartographer', 'council', 'mediator', 'syntax', 'morphology', 'semantics', 'pragmatics', 'prosody'],
         objectBranches: ['language/unit', 'society/norm', 'mind/representation'],
         excludeObjectWords: ['habit', 'contract'],
+      },
+    ],
+  },
+  validates: {
+    verb: 'validates',
+    stem: 'logic',
+    summary: 'validator / scholar / engineer / axiom → validates → derivation / theorem / schema',
+    clauses: [
+      {
+        subjectBranches: ['mind/agent', 'artifact/agent', 'artifact/software', 'logic/foundation'],
+        excludeSubjectWords: ['database', 'pipeline', 'schema', 'runtime', 'debugger', 'tokenizer', 'node', 'bandwidth', 'telemetry'],
+        objectBranches: ['logic/derivation', 'mathematics/structure', 'artifact/software'],
+        excludeObjectWords: ['symmetry', 'bandwidth', 'telemetry'],
+      },
+    ],
+  },
+  derives: {
+    verb: 'derives',
+    stem: 'mathematics',
+    summary: 'scholar / theorist / analyst / axiom → derives → theorem / lemma / corollary / equation / identity',
+    clauses: [
+      {
+        subjectBranches: ['mind/agent', 'logic/foundation'],
+        objectBranches: ['mathematics/structure', 'mathematics/object', 'logic/derivation'],
+        excludeObjectWords: ['symmetry', 'tautology', 'node'],
+      },
+    ],
+  },
+  emits: {
+    verb: 'emits',
+    stem: 'physics',
+    summary: 'star / quasar / pulsar / lantern → emits → photon',
+    clauses: [
+      {
+        subjectBranches: ['physics/celestial/star'],
+        objectBranches: ['physics/quantum-field'],
+        excludeObjectWords: ['electron', 'proton', 'neutron', 'plasma', 'field'],
+      },
+      {
+        subjectBranches: ['artifact/instrument'],
+        excludeSubjectWords: ['compass', 'astrolabe', 'sextant', 'chronometer', 'caliper'],
+        objectBranches: ['physics/quantum-field'],
+        excludeObjectWords: ['electron', 'proton', 'neutron', 'plasma', 'field'],
+      },
+    ],
+  },
+  absorbs: {
+    verb: 'absorbs',
+    stem: 'chemistry',
+    summary: 'leaf / root / chlorophyll / crystal / mineral → absorbs → photon / water / carbon / oxygen',
+    clauses: [
+      {
+        subjectBranches: ['biology/botanical', 'biology/molecular/structure'],
+        excludeSubjectWords: ['genome', 'chromosome', 'protein', 'myelin', 'collagen', 'cellulose', 'spore', 'pollen'],
+        objectBranches: ['physics/quantum-field', 'chemistry/substance/mixture'],
+        excludeObjectWords: ['electron', 'proton', 'neutron', 'plasma', 'field', 'emulsion'],
+      },
+      {
+        subjectBranches: ['chemistry/material/solid'],
+        excludeSubjectWords: ['glass', 'quartz', 'alloy', 'copper', 'iron', 'aluminum', 'ice'],
+        objectBranches: ['chemistry/substance/mixture'],
+        excludeObjectWords: ['steam', 'oil', 'mercury'],
+      },
+    ],
+  },
+  encodes: {
+    verb: 'encodes',
+    stem: 'artifact',
+    summary: 'engineer / architect / compiler / tokenizer / genome → encodes → schema / phrase / protein',
+    clauses: [
+      {
+        subjectBranches: ['artifact/agent', 'artifact/software'],
+        excludeSubjectWords: ['database', 'schema', 'kernel', 'pipeline', 'validator', 'debugger', 'node', 'bandwidth', 'telemetry'],
+        objectBranches: ['artifact/software', 'language/unit'],
+        excludeObjectWords: ['compiler', 'kernel', 'database', 'algorithm', 'bandwidth', 'telemetry'],
+      },
+      {
+        subjectBranches: ['biology/molecular/structure'],
+        excludeSubjectWords: ['membrane', 'protein', 'cellulose', 'chlorophyll', 'myelin', 'collagen'],
+        objectBranches: ['biology/molecular/structure'],
+        excludeObjectWords: ['genome', 'chromosome', 'membrane', 'cellulose', 'chlorophyll', 'myelin', 'collagen'],
+      },
+    ],
+  },
+  refines: {
+    verb: 'refines',
+    stem: 'mind',
+    summary: 'scholar / theorist / analyst / engineer → refines → hypothesis / theorem / algorithm / schema',
+    clauses: [
+      {
+        subjectBranches: ['mind/agent', 'artifact/agent'],
+        objectBranches: ['logic/foundation', 'logic/derivation', 'mathematics/structure', 'artifact/software'],
+        excludeObjectWords: ['tautology', 'symmetry', 'bandwidth', 'telemetry'],
       },
     ],
   },
@@ -1208,8 +1339,8 @@ export const MODIFIER_BRANCH_CONTRACTS: Record<string, ModifierBranchContract> =
     adjective: 'crystalline',
     stem: 'chemistry',
     allowedBranches: ['chemistry/material/solid'],
-    excludeWords: ['glass'],
-    note: 'Licensed for crystalline solids (mineral, polymer) — never "crystalline isotope" or glass.',
+    excludeWords: ['glass', 'wood', 'iron', 'aluminum', 'cork'],
+    note: 'Licensed for crystalline solids (mineral, polymer, ice, quartz) — never glass, wood, or bare metals.',
   },
   reactive: {
     adjective: 'reactive',
@@ -1426,8 +1557,50 @@ export const MODIFIER_BRANCH_CONTRACTS: Record<string, ModifierBranchContract> =
     adjective: 'syntactic',
     stem: 'language',
     allowedBranches: ['language/system', 'language/unit', 'artifact/software'],
-    excludeWords: ['syntax', 'lexicon', 'database', 'kernel', 'compiler', 'pipeline', 'algorithm'],
+    excludeWords: ['syntax', 'lexicon', 'database', 'kernel', 'compiler', 'pipeline', 'algorithm', 'bandwidth', 'telemetry'],
     note: 'Avoids redundant "syntactic syntax".',
+  },
+  rigorous: {
+    adjective: 'rigorous',
+    stem: 'logic',
+    allowedBranches: ['logic/foundation', 'logic/derivation', 'mathematics/structure'],
+    excludeWords: ['tautology', 'symmetry'],
+    note: 'Scoped to formal proofs, premises, theorems, and derivations.',
+  },
+  empirical: {
+    adjective: 'empirical',
+    stem: 'mind',
+    allowedBranches: ['mind/representation', 'logic/foundation', 'chemistry/process'],
+    excludeWords: ['habit', 'belief'],
+    note: 'Scoped to testable hypotheses, evidence, and experimental processes.',
+  },
+  thermal: {
+    adjective: 'thermal',
+    stem: 'physics',
+    allowedBranches: ['physics/force-quantity', 'physics/landscape/force', 'chemistry/process'],
+    excludeWords: ['silence', 'gravity', 'momentum', 'voltage', 'resistance', 'frequency', 'wavelength', 'inertia', 'friction', 'velocity', 'torque', 'current', 'power'],
+    note: 'Scoped to thermal energy, magma, combustion, and entropy.',
+  },
+  aqueous: {
+    adjective: 'aqueous',
+    stem: 'chemistry',
+    allowedBranches: ['chemistry/substance/mixture', 'chemistry/substance/agent', 'chemistry/material/solid'],
+    excludeWords: ['glass', 'copper', 'alloy', 'quartz', 'graphite', 'catalyst', 'iron', 'aluminum', 'ice', 'steam', 'wood', 'oil', 'ethanol', 'mercury', 'cork'],
+    note: 'Scoped to water-based solutions, emulsions, seawater, and precipitates.',
+  },
+  modular: {
+    adjective: 'modular',
+    stem: 'artifact',
+    allowedBranches: ['artifact/software', 'artifact/hardware'],
+    excludeWords: ['bandwidth', 'telemetry', 'cell'],
+    note: 'Scoped to engineered software and hardware systems.',
+  },
+  lexical: {
+    adjective: 'lexical',
+    stem: 'language',
+    allowedBranches: ['language/system', 'language/unit'],
+    excludeWords: ['lexicon', 'prosody'],
+    note: 'Scoped to lexical roots, morphemes, prefixes, suffixes, and systems.',
   },
 };
 

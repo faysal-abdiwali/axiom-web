@@ -468,6 +468,19 @@ export function ExplorerView({
                       </p>
                     </div>
                   )}
+                  {selectedEntry.trace.eventHook && (
+                    <div>
+                      <p className="text-[11px] uppercase tracking-wider text-[#9A958C]">
+                        Layer 3 Event Hook
+                      </p>
+                      <p className="mt-1 font-mono text-[#6BA37A]">
+                        [{selectedEntry.trace.eventHook}]
+                        {selectedEntry.trace.hookTargetDomain
+                          ? ` → ${LOGIC_TREE[selectedEntry.trace.hookTargetDomain].shortLabel}`
+                          : ''}
+                      </p>
+                    </div>
+                  )}
                   <div>
                     <p className="text-[11px] uppercase tracking-wider text-[#9A958C] mb-1">
                       Rules Enforced
@@ -500,6 +513,62 @@ export function ExplorerView({
                 </div>
               )}
             </div>
+
+            {page.factLedger && (
+              <div className="border-t border-[#22262E] pt-5 space-y-3">
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <p className="text-[11px] uppercase tracking-wider text-[#9A958C]">
+                    Layer 4 · Page Fact Ledger (Structured Memory)
+                  </p>
+                  <p className="font-mono text-[11px] tabular-nums">
+                    <span className="text-[#D6D1C7]">{page.factLedger.facts.length} facts</span>
+                    <span className="text-[#595651] mx-1.5">·</span>
+                    <span className="text-[#6BA37A]">{page.factLedger.derivedCount} derived/AST</span>
+                    <span className="text-[#595651] mx-1.5">·</span>
+                    <span className="text-[#7AA2C7]">{page.factLedger.crossBranchCount} cross-branch</span>
+                    <span className="text-[#595651] mx-1.5">·</span>
+                    <span className={page.factLedger.conflicts.length === 0 ? 'text-[#6BA37A]' : 'text-[#D67C6C]'}>
+                      {page.factLedger.conflicts.length} conflicts
+                    </span>
+                  </p>
+                </div>
+
+                {page.factLedger.conflicts.length > 0 && (
+                  <ul className="border border-[#5A2D28] bg-[#211413] px-3.5 py-2.5 text-xs text-[#E8A59C] space-y-1">
+                    {page.factLedger.conflicts.map((c, idx) => (
+                      <li key={idx} className="font-mono text-[11px]">
+                        [{c.kind}] {c.message}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+
+                <div className="overflow-x-auto border border-[#22262E]">
+                  <table className="w-full text-left font-mono text-[11px]">
+                    <thead className="bg-[#0F1114] text-[#8C877E] border-b border-[#22262E]">
+                      <tr>
+                        <th className="py-2 px-3 font-medium">ID</th>
+                        <th className="py-2 px-3 font-medium">Subject</th>
+                        <th className="py-2 px-3 font-medium">Relation</th>
+                        <th className="py-2 px-3 font-medium">Object / Target</th>
+                        <th className="py-2 px-3 font-medium">Source</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#1D2128] text-[#D6D1C7]">
+                      {page.factLedger.facts.map((f) => (
+                        <tr key={f.id}>
+                          <td className="py-1.5 px-3 text-[#C29B61] tabular-nums">{f.id.replace('fact_', 'F')}</td>
+                          <td className="py-1.5 px-3">{f.subject}</td>
+                          <td className="py-1.5 px-3 text-[#7AA2C7]">{f.predicate}</td>
+                          <td className="py-1.5 px-3">{f.object ?? String(f.value ?? '—')}</td>
+                          <td className="py-1.5 px-3 text-[#9A958C]">{f.source}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
           </section>
         )}
       </div>
